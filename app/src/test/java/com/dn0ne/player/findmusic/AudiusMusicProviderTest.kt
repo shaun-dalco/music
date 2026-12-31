@@ -57,7 +57,7 @@ class AudiusMusicProviderTest {
         assertEquals(listOf("free"), page.tracks.map { it.id })
         val url = engine.requestHistory.single().url
         assertEquals("/v1/tracks/search", url.encodedPath)
-        assertEquals("true", url.parameters["only_downloadable"])
+        assertEquals("true", url.parameters["has_downloads"])
         assertEquals("Music", url.parameters["app_name"])
         assertEquals("key", url.parameters["api_key"])
     }
@@ -122,13 +122,13 @@ class AudiusMusicProviderTest {
     }
 
     @Test
-    fun `album search opens albums and skips playlists`() = runTest {
+    fun `album search opens the albums it finds`() = runTest {
         val engine = jsonEngine { path ->
             when (path) {
-                "/v1/playlists/search" -> """{"data":[
-                    {"id":"1","playlist_name":"Night Album","is_album":true},
-                    {"id":"2","playlist_name":"Night Playlist","is_album":false}
-                ]}"""
+                "/v1/search/full" -> """{"data":{"albums":[
+                    {"id":"1","playlist_name":"Night Album"},
+                    {"id":"2","playlist_name":"Something Else"}
+                ]}}"""
 
                 "/v1/playlists/1/tracks" -> """{"data":[
                     ${track("locked", extra = "\"is_downloadable\":false")}, ${track("a")}

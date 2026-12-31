@@ -71,7 +71,8 @@ class AudiusMusicProvider(
     ): Result<SearchPage, DataError.Network> {
         val response = client.getJson<AudiusResponse<AudiusTrack>>("$ENDPOINT/tracks/search") {
             appParameters()
-            parameter("only_downloadable", "true")
+            // The API ignores its own only_downloadable parameter, but not this one
+            parameter("has_downloads", "true")
             parameter("limit", PAGE_SIZE)
             parameter("offset", page * PAGE_SIZE)
             parameters()
@@ -93,19 +94,17 @@ class AudiusMusicProvider(
         text: String,
         page: Int
     ): Result<SearchPage, DataError.Network> {
-        val response = client.getJson<AudiusResponse<AudiusPlaylist>>("$ENDPOINT/playlists/search") {
+        val response = client.getJson<AudiusSearchResponse>("$ENDPOINT/search/full") {
             appParameters()
             parameter("query", text)
-            parameter("has_downloads", "true")
+            parameter("kind", "albums")
             parameter("limit", ALBUM_SEARCH_PAGE_SIZE)
             parameter("offset", page * ALBUM_SEARCH_PAGE_SIZE)
         }
         if (response is Result.Error) return Result.Error(response.error)
 
-        val playlists = (response as Result.Success).data.data
-        val albums = playlists
-            .filter { it.isAlbum && it.name.containsAllWordsOf(text) }
-            .take(MAX_ALBUMS_PER_PAGE)
+        val found = (response as Result.Success).data.data.albums
+        val albums = found.filter { it.name.containsAllWordsOf(text) }
 
         val results = coroutineScope {
             albums.map { album ->
@@ -137,7 +136,7 @@ class AudiusMusicProvider(
         return Result.Success(
             SearchPage(
                 tracks = tracks,
-                hasMore = playlists.size >= ALBUM_SEARCH_PAGE_SIZE
+                hasMore = found.size >= ALBUM_SEARCH_PAGE_SIZE
             )
         )
     }
@@ -203,9 +202,9 @@ class AudiusMusicProvider(
 
     private companion object {
         const val ENDPOINT = "https://api.audius.co/v1"
-        const val PAGE_SIZE = 50
-        const val ALBUM_SEARCH_PAGE_SIZE = 20
-        const val MAX_ALBUMS_PER_PAGE = 5
+        // Many tracks ask for something in return, such as a follow, and get left out
+        const val PAGE_SIZE = 100
+        const val ALBUM_SEARCH_PAGE_SIZE = 10
 
         val YEAR = Regex("\\b(19|20)\\d{2}\\b")
 
@@ -230,12 +229,16 @@ class AudiusMusicProvider(
 private data class AudiusResponse<T>(val data: List<T> = emptyList())
 
 @Serializable
-private data class AudiusPlaylist(
+private data class AudiusSearchResponse(val data: AudiusSearchResults)
+
+@Serializable
+private data class AudiusSearchResults(val albums: List<AudiusAlbum> = emptyList())
+
+@Serializable
+private data class AudiusAlbum(
     val id: String,
     @SerialName("playlist_name")
-    val name: String = "",
-    @SerialName("is_album")
-    val isAlbum: Boolean = false
+    val name: String = ""
 )
 
 @Serializable
