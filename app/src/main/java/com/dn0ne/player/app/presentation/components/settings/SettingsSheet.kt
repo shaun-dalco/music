@@ -49,6 +49,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.dn0ne.player.R
 import com.dn0ne.player.app.presentation.components.topbar.ColumnWithCollapsibleTopBar
+import com.dn0ne.player.app.presentation.components.topbar.collapsingTitleAlignment
 import com.kmpalette.DominantColorState
 import kotlinx.serialization.Serializable
 
@@ -132,8 +133,8 @@ fun SettingsSheet(
                                 ),
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier
-                                    .align(Alignment.Center)
-                                    .padding(horizontal = 16.dp)
+                                    .align(collapsingTitleAlignment(collapseFraction))
+                                    .padding(horizontal = 24.dp)
                             )
                         },
                         collapseFraction = {

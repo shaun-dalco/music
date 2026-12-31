@@ -341,4 +341,24 @@
 
     <string name="copy_error">Copy error</string>
     <string name="select_all">Select all</string>
+
+    <!-- Navigation and home -->
+    <string name="home">Home</string>
+    <string name="library">Library</string>
+    <string name="play_all">Play all</string>
+    <string name="shuffle_all">Shuffle</string>
+    <string name="recently_added">Recently added</string>
+    <string name="see_all">See all</string>
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="next_track">Next track</string>
+    <string name="previous_track">Previous track</string>
+    <plurals name="track_count_label">
+        <item quantity="one">%d track</item>
+        <item quantity="other">%d tracks</item>
+    </plurals>
+    <plurals name="tracks_on_device">
+        <item quantity="one">%d track on this device</item>
+        <item quantity="other">%d tracks on this device</item>
+    </plurals>
 </resources>

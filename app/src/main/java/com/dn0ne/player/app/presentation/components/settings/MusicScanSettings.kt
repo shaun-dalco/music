@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import com.dn0ne.player.R
 import com.dn0ne.player.app.presentation.components.topbar.ColumnWithCollapsibleTopBar
+import com.dn0ne.player.app.presentation.components.topbar.collapsingTitleAlignment
 import com.dn0ne.player.core.data.MusicScanner
 import com.dn0ne.player.core.data.Settings
 import kotlinx.coroutines.launch
@@ -86,8 +87,8 @@ fun MusicScanSettings(
                 ),
                 textAlign = TextAlign.Center,
                 modifier = Modifier
-                    .align(Alignment.Center)
-                    .padding(horizontal = 16.dp)
+                    .align(collapsingTitleAlignment(collapseFraction))
+                    .padding(horizontal = 24.dp)
             )
         },
         collapseFraction = {

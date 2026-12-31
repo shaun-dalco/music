@@ -400,6 +400,16 @@ class PlayerViewModel(
                 }
             }
 
+            is OnShufflePlay -> {
+                val track = event.playlist.trackList.randomOrNull() ?: return
+                setPlayerPlaybackMode(PlaybackMode.Shuffle)
+                _playbackState.update {
+                    it.copy(playbackMode = PlaybackMode.Shuffle)
+                }
+                savedPlayerState.playbackMode = PlaybackMode.Shuffle
+                onEvent(OnTrackClick(track = track, playlist = event.playlist))
+            }
+
             OnPauseClick -> {
                 player?.run {
                     pause()
