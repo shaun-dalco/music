@@ -27,6 +27,7 @@
 - Easily browse tracks, albums, artists, and genres, and create custom playlists
 - Enhance your listening experience with synchronized lyrics from [LRCLIB](https://lrclib.net/)
 - Manually update track details or fetch accurate info from [MusicBrainz](https://musicbrainz.org/)
+- Download audio and video from links with the built-in downloader, based on [Seal](https://github.com/junkfood02/Seal) and [yt-dlp](https://github.com/yt-dlp/yt-dlp). Only download what you own or have permission to save
 - Designed with [Material You](https://m3.material.io/) and supports dynamic color palettes
 
 ## Download
@@ -68,6 +69,8 @@ Lyrics UI is inspired by [Beautiful Lyrics](https://github.com/surfbryce/beautif
 [Reorderable](https://github.com/Calvin-LL/Reorderable)
 
 [jaudiotagger](https://bitbucket.org/ijabz/jaudiotagger/src/master/)
+
+The downloader is adapted from [Seal](https://github.com/junkfood02/Seal) (GPLv3) and runs [yt-dlp](https://github.com/yt-dlp/yt-dlp) and [FFmpeg](https://ffmpeg.org/) through [youtubedl-android](https://github.com/JunkFood02/youtubedl-android) (GPLv3)
 
 ## License
 Lotus is licensed under [GPLv3](LICENSE.md)

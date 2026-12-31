@@ -19,6 +19,8 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import java.io.File
 import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -195,6 +197,8 @@ class YtDlpEngine(
         } else YoutubeDL.UpdateChannel.STABLE
 
         try {
+            // The library waits for the server forever, and downloads wait for the update
+            ensureReachable(channel.apiUrl)
             val status = YoutubeDL.updateYoutubeDL(context, channel)
             if (status == YoutubeDL.UpdateStatus.DONE) {
                 UpdateResult.Updated
@@ -205,6 +209,19 @@ class YtDlpEngine(
             UpdateResult.Failed
         } finally {
             settings.update { it.copy(lastUpdateCheck = System.currentTimeMillis()) }
+        }
+    }
+
+    private fun ensureReachable(url: String) {
+        val connection = URL(url).openConnection() as HttpURLConnection
+        try {
+            connection.connectTimeout = UPDATE_TIMEOUT_MILLIS
+            connection.readTimeout = UPDATE_TIMEOUT_MILLIS
+            if (connection.responseCode != HttpURLConnection.HTTP_OK) {
+                throw IOException("Update server responded with ${connection.responseCode}")
+            }
+        } finally {
+            connection.disconnect()
         }
     }
 
@@ -219,6 +236,7 @@ class YtDlpEngine(
     private companion object {
         const val TAG = "YtDlpEngine"
         const val UPDATE_INTERVAL_DAYS = 3L
+        const val UPDATE_TIMEOUT_MILLIS = 10_000
         const val NETSCAPE_COOKIE_FIELDS = 7
 
         val mediaExtensions = setOf(
