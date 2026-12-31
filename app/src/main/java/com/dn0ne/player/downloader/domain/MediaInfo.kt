@@ -37,7 +37,9 @@ data class MediaInfo(
         get() = artist ?: uploader ?: channel
 
     val mediaKey: String?
-        get() = if (id.isBlank() || extractorKey.isNullOrBlank() || extractorKey == "Generic") {
+        get() = if (id.isBlank() || extractorKey.isNullOrBlank() ||
+            extractorKey in extractorsWithoutIds
+        ) {
             null
         } else "$extractorKey:$id"
 
@@ -47,6 +49,9 @@ data class MediaInfo(
     val videoFormats: List<MediaFormat>
         get() = formats.orEmpty().filter { it.hasVideo }.reversed()
 }
+
+/** They handle arbitrary pages and use file names in place of ids, which are not unique */
+private val extractorsWithoutIds = setOf("Generic", "HTML5MediaEmbed")
 
 @Serializable
 data class MediaFormat(

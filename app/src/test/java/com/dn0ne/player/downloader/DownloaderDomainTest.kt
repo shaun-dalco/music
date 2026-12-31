@@ -59,6 +59,7 @@ class DownloaderDomainTest {
         assertEquals(listOf("https://example.com/a", null, null), info.entries!!.map { it?.link })
         // Ids of the generic extractor are only file names
         assertNull(info.mediaKey)
+        assertNull(MediaInfo(id = "clip-1", extractorKey = "HTML5MediaEmbed").mediaKey)
     }
 
     @Test
