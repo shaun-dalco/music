@@ -27,6 +27,7 @@
 - Easily browse tracks, albums, artists, and genres, and create custom playlists
 - Enhance your listening experience with synchronized lyrics from [LRCLIB](https://lrclib.net/)
 - Manually update track details or fetch accurate info from [MusicBrainz](https://musicbrainz.org/)
+- Find, preview and download free music from [Jamendo](https://www.jamendo.com/) and [Audius](https://audius.co/) ([setup](docs/find-music.md))
 - Designed with [Material You](https://m3.material.io/) and supports dynamic color palettes
 
 ## Download

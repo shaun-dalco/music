@@ -42,6 +42,7 @@ import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SelectAll
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.TravelExplore
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -108,6 +109,7 @@ import com.dn0ne.player.app.presentation.components.topbar.TopBarContent
 import com.dn0ne.player.app.presentation.components.trackList
 import com.dn0ne.player.app.presentation.components.trackinfo.SearchField
 import com.dn0ne.player.app.presentation.components.trackinfo.TrackInfoSheet
+import com.dn0ne.player.findmusic.presentation.FindMusicScreen
 import com.kmpalette.color
 import com.kmpalette.rememberDominantColorState
 import com.materialkolor.DynamicMaterialTheme
@@ -443,6 +445,9 @@ fun PlayerScreen(
                             onSettingsClick = {
                                 viewModel.onEvent(PlayerScreenEvent.OnSettingsClick)
                             },
+                            onFindMusicClick = {
+                                navController.navigate(PlayerRoutes.FindMusic)
+                            },
                             replaceSearchWithFilter = replaceSearchWithFilter,
                             gridPlaylists = gridPlaylists,
                             onGridPlaylistsClick = {
@@ -450,6 +455,23 @@ fun PlayerScreen(
                                     !gridPlaylists
                                 )
                             }
+                        )
+                    }
+
+                    composable<PlayerRoutes.FindMusic> {
+                        LaunchedEffect(Unit) {
+                            showScrollToTopButton = false
+                            showLocateButton = false
+                        }
+
+                        FindMusicScreen(
+                            onBackClick = {
+                                navController.navigateUp()
+                            },
+                            onPreviewStart = {
+                                viewModel.onEvent(PlayerScreenEvent.OnPauseClick)
+                            },
+                            modifier = Modifier.fillMaxSize()
                         )
                     }
 
@@ -961,7 +983,8 @@ fun MainPlayerScreen(
     replaceSearchWithFilter: Boolean,
     gridPlaylists: Boolean,
     onGridPlaylistsClick: () -> Unit,
-    onSettingsClick: () -> Unit
+    onSettingsClick: () -> Unit,
+    onFindMusicClick: () -> Unit
 ) {
     val context = LocalContext.current
 
@@ -1071,6 +1094,17 @@ fun MainPlayerScreen(
                             }
 
                             Row {
+                                IconButton(
+                                    onClick = onFindMusicClick
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.TravelExplore,
+                                        contentDescription = context.resources.getString(
+                                            R.string.find_music
+                                        )
+                                    )
+                                }
+
                                 if (tab != Tab.Tracks) {
                                     IconButton(
                                         onClick = onGridPlaylistsClick
@@ -1743,4 +1777,7 @@ private sealed interface PlayerRoutes {
 
     @Serializable
     data object MutablePlaylist : PlayerRoutes
+
+    @Serializable
+    data object FindMusic : PlayerRoutes
 }
