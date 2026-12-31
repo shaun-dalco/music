@@ -53,10 +53,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.lerp
 import androidx.core.view.HapticFeedbackConstantsCompat
 import androidx.core.view.ViewCompat
 import com.dn0ne.player.R
@@ -152,24 +149,9 @@ fun MutablePlaylist(
     LazyColumnWithCollapsibleTopBar(
         listState = listState,
         topBarContent = {
-            Text(
-                text = playlist.name
-                    ?: context.resources.getString(R.string.unknown),
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontSize = lerp(
-                        start = MaterialTheme.typography.titleLarge.fontSize,
-                        stop = MaterialTheme.typography.headlineLarge.fontSize,
-                        fraction = collapseFraction
-                    ),
-                ),
-                softWrap = collapseFraction > .2f,
-                overflow = if (collapseFraction > .2f) {
-                    TextOverflow.Clip
-                } else TextOverflow.Ellipsis,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .padding(horizontal = if (collapseFraction > .2f) 28.dp else 108.dp)
+            CollectionHeader(
+                playlist = playlist,
+                collapseFraction = collapseFraction
             )
 
             AnimatedContent(

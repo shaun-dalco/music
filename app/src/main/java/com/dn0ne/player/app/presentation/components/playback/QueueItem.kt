@@ -45,7 +45,7 @@ fun QueueItem(
                 onClick()
             }
             .background(
-                color = if (isCurrent) MaterialTheme.colorScheme.surfaceContainerLow else Color.Transparent
+                color = if (isCurrent) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
             )
             .padding(8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -60,7 +60,7 @@ fun QueueItem(
             CoverArt(
                 uri = track.coverArtUri,
                 modifier = Modifier
-                    .size(60.dp)
+                    .size(52.dp)
                     .clip(ShapeDefaults.Small)
             )
 
@@ -70,7 +70,9 @@ fun QueueItem(
                 Text(
                     text = track.title ?: context.resources.getString(R.string.unknown_title),
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = if (isCurrent) {
+                        MaterialTheme.colorScheme.onSecondaryContainer
+                    } else MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.basicMarquee()
                 )
                 Text(

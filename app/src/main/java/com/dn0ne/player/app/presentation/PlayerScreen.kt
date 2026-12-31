@@ -8,9 +8,11 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -22,10 +24,17 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -41,7 +50,6 @@ import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SelectAll
-import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -73,11 +81,13 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.util.fastFirstOrNull
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.dn0ne.player.R
 import com.dn0ne.player.app.domain.sort.PlaylistSort
@@ -89,6 +99,8 @@ import com.dn0ne.player.app.domain.track.filterPlaylists
 import com.dn0ne.player.app.domain.track.filterTracks
 import com.dn0ne.player.app.presentation.components.PlaylistSortButton
 import com.dn0ne.player.app.presentation.components.TrackSortButton
+import com.dn0ne.player.app.presentation.components.home.HomeScreen
+import com.dn0ne.player.app.presentation.components.isSystemInLandscapeOrientation
 import com.dn0ne.player.app.presentation.components.playback.PlayerSheet
 import com.dn0ne.player.app.presentation.components.playlist.AddToOrCreatePlaylistBottomSheet
 import com.dn0ne.player.app.presentation.components.playlist.DeletePlaylistDialog
@@ -108,13 +120,21 @@ import com.dn0ne.player.app.presentation.components.topbar.TopBarContent
 import com.dn0ne.player.app.presentation.components.trackList
 import com.dn0ne.player.app.presentation.components.trackinfo.SearchField
 import com.dn0ne.player.app.presentation.components.trackinfo.TrackInfoSheet
+import com.dn0ne.player.app.presentation.navigation.PlayerNavigationBar
+import com.dn0ne.player.app.presentation.navigation.PlayerNavigationRail
+import com.dn0ne.player.app.presentation.navigation.PlayerRoutes
+import com.dn0ne.player.app.presentation.navigation.TopLevelDestination
+import com.dn0ne.player.app.presentation.navigation.navigateToTopLevel
+import com.dn0ne.player.app.presentation.navigation.openCollection
 import com.kmpalette.color
 import com.kmpalette.rememberDominantColorState
 import com.materialkolor.DynamicMaterialTheme
 import com.materialkolor.PaletteStyle
 import com.materialkolor.ktx.toHct
 import kotlinx.coroutines.launch
-import kotlinx.serialization.Serializable
+
+/** Width of a Material navigation rail, not counting window insets. */
+private val NavigationRailWidth = 80.dp
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -238,6 +258,20 @@ fun PlayerScreen(
                 }
 
                 val navController = rememberNavController()
+                val backStackEntry by navController.currentBackStackEntryAsState()
+                var selectedDestination by rememberSaveable {
+                    mutableStateOf(TopLevelDestination.Home)
+                }
+                LaunchedEffect(backStackEntry) {
+                    TopLevelDestination.of(backStackEntry?.destination)?.let {
+                        selectedDestination = it
+                    }
+                }
+                val isInLandscapeOrientation = isSystemInLandscapeOrientation()
+
+                var selectedTab by rememberSaveable {
+                    mutableStateOf(viewModel.settings.defaultTab)
+                }
 
                 var showScrollToTopButton by remember {
                     mutableStateOf(false)
@@ -270,8 +304,81 @@ fun PlayerScreen(
                         fadeOut(animationSpec = spring(stiffness = Spring.StiffnessMedium)) +
                                 slideOutVertically(targetOffsetY = { it / 10 })
                     },
-                    startDestination = PlayerRoutes.Main
+                    startDestination = PlayerRoutes.Home,
+                    modifier = Modifier.then(
+                        if (isInLandscapeOrientation) {
+                            Modifier.padding(start = NavigationRailWidth)
+                        } else Modifier
+                    )
                 ) {
+                    composable<PlayerRoutes.Home> {
+                        val trackList by viewModel.trackList.collectAsState()
+                        val playlists by viewModel.playlists.collectAsState()
+                        val albumPlaylists by viewModel.albumPlaylists.collectAsState()
+                        val artistPlaylists by viewModel.artistPlaylists.collectAsState()
+
+                        LaunchedEffect(Unit) {
+                            showLocateButton = false
+                            showScrollToTopButton = false
+                        }
+
+                        val openPlaylist: (Playlist, Int, PlayerRoutes) -> Unit =
+                            { playlist, fallbackNameResId, route ->
+                                viewModel.onEvent(
+                                    PlayerScreenEvent.OnPlaylistSelection(
+                                        playlist.copy(
+                                            name = playlist.name
+                                                ?: context.resources.getString(fallbackNameResId)
+                                        )
+                                    )
+                                )
+                                navController.openCollection(route)
+                            }
+
+                        HomeScreen(
+                            trackList = trackList,
+                            playlists = playlists,
+                            albumPlaylists = albumPlaylists,
+                            artistPlaylists = artistPlaylists,
+                            onPlayAllClick = {
+                                trackList.firstOrNull()?.let {
+                                    viewModel.onEvent(
+                                        PlayerScreenEvent.OnTrackClick(
+                                            track = it,
+                                            playlist = Playlist(name = null, trackList = trackList)
+                                        )
+                                    )
+                                }
+                            },
+                            onShuffleAllClick = {
+                                viewModel.onEvent(
+                                    PlayerScreenEvent.OnShufflePlay(
+                                        Playlist(name = null, trackList = trackList)
+                                    )
+                                )
+                            },
+                            onTrackClick = { track, playlist ->
+                                viewModel.onEvent(PlayerScreenEvent.OnTrackClick(track, playlist))
+                            },
+                            onPlaylistSelection = {
+                                openPlaylist(it, R.string.unknown, PlayerRoutes.MutablePlaylist)
+                            },
+                            onAlbumPlaylistSelection = {
+                                openPlaylist(it, R.string.unknown_album, PlayerRoutes.Playlist)
+                            },
+                            onArtistPlaylistSelection = {
+                                openPlaylist(it, R.string.unknown_artist, PlayerRoutes.Playlist)
+                            },
+                            onSeeAllClick = {
+                                selectedTab = it
+                                navController.navigateToTopLevel(TopLevelDestination.Library)
+                            },
+                            onSettingsClick = {
+                                viewModel.onEvent(PlayerScreenEvent.OnSettingsClick)
+                            }
+                        )
+                    }
+
                     composable<PlayerRoutes.Main> {
                         val trackList by viewModel.trackList.collectAsState()
                         val playlists by viewModel.playlists.collectAsState()
@@ -284,9 +391,6 @@ fun PlayerScreen(
                         val gridPlaylists by viewModel.settings.gridPlaylists.collectAsState()
 
                         val tabs by viewModel.settings.tabs.collectAsState()
-                        var selectedTab by rememberSaveable {
-                            mutableStateOf(viewModel.settings.defaultTab)
-                        }
 
                         val shouldShowLocateButton by remember(currentTrack, trackList) {
                             derivedStateOf {
@@ -330,6 +434,7 @@ fun PlayerScreen(
                         MainPlayerScreen(
                             gridState = gridState,
                             topBarTabs = tabs,
+                            selectedTab = selectedTab,
                             defaultTab = viewModel.settings.defaultTab,
                             onTabChange = {
                                 selectedTab = it
@@ -360,13 +465,11 @@ fun PlayerScreen(
                             },
                             onGoToAlbumClick = {
                                 viewModel.onEvent(PlayerScreenEvent.OnGoToAlbumClick(it))
-                                navController.popBackStack(PlayerRoutes.Main, false)
-                                navController.navigate(PlayerRoutes.Playlist)
+                                navController.openCollection(PlayerRoutes.Playlist)
                             },
                             onGoToArtistClick = {
                                 viewModel.onEvent(PlayerScreenEvent.OnGoToArtistClick(it))
-                                navController.popBackStack(PlayerRoutes.Main, false)
-                                navController.navigate(PlayerRoutes.Playlist)
+                                navController.openCollection(PlayerRoutes.Playlist)
                             },
                             playlists = playlists,
                             albumPlaylists = albumPlaylists,
@@ -397,7 +500,7 @@ fun PlayerScreen(
                                         )
                                     )
                                 )
-                                navController.navigate(PlayerRoutes.MutablePlaylist)
+                                navController.openCollection(PlayerRoutes.MutablePlaylist)
                             },
                             onAlbumPlaylistSelection = { playlist ->
                                 viewModel.onEvent(
@@ -408,7 +511,7 @@ fun PlayerScreen(
                                         )
                                     )
                                 )
-                                navController.navigate(PlayerRoutes.Playlist)
+                                navController.openCollection(PlayerRoutes.Playlist)
                             },
                             onArtistPlaylistSelection = { playlist ->
                                 viewModel.onEvent(
@@ -419,7 +522,7 @@ fun PlayerScreen(
                                         )
                                     )
                                 )
-                                navController.navigate(PlayerRoutes.Playlist)
+                                navController.openCollection(PlayerRoutes.Playlist)
                             },
                             onGenrePlaylistSelection = { playlist ->
                                 viewModel.onEvent(
@@ -430,7 +533,7 @@ fun PlayerScreen(
                                         )
                                     )
                                 )
-                                navController.navigate(PlayerRoutes.Playlist)
+                                navController.openCollection(PlayerRoutes.Playlist)
                             },
                             onFolderPlaylistSelection = { playlist ->
                                 viewModel.onEvent(
@@ -438,10 +541,7 @@ fun PlayerScreen(
                                         playlist
                                     )
                                 )
-                                navController.navigate(PlayerRoutes.Playlist)
-                            },
-                            onSettingsClick = {
-                                viewModel.onEvent(PlayerScreenEvent.OnSettingsClick)
+                                navController.openCollection(PlayerRoutes.Playlist)
                             },
                             replaceSearchWithFilter = replaceSearchWithFilter,
                             gridPlaylists = gridPlaylists,
@@ -525,13 +625,11 @@ fun PlayerScreen(
                                 },
                                 onGoToAlbumClick = {
                                     viewModel.onEvent(PlayerScreenEvent.OnGoToAlbumClick(it))
-                                    navController.popBackStack(PlayerRoutes.Main, false)
-                                    navController.navigate(PlayerRoutes.Playlist)
+                                    navController.openCollection(PlayerRoutes.Playlist)
                                 },
                                 onGoToArtistClick = {
                                     viewModel.onEvent(PlayerScreenEvent.OnGoToArtistClick(it))
-                                    navController.popBackStack(PlayerRoutes.Main, false)
-                                    navController.navigate(PlayerRoutes.Playlist)
+                                    navController.openCollection(PlayerRoutes.Playlist)
                                 },
                                 trackSort = trackSort,
                                 trackSortOrder = trackSortOrder,
@@ -648,13 +746,11 @@ fun PlayerScreen(
                                 },
                                 onGoToAlbumClick = {
                                     viewModel.onEvent(PlayerScreenEvent.OnGoToAlbumClick(it))
-                                    navController.popBackStack(PlayerRoutes.Main, false)
-                                    navController.navigate(PlayerRoutes.Playlist)
+                                    navController.openCollection(PlayerRoutes.Playlist)
                                 },
                                 onGoToArtistClick = {
                                     viewModel.onEvent(PlayerScreenEvent.OnGoToArtistClick(it))
-                                    navController.popBackStack(PlayerRoutes.Main, false)
-                                    navController.navigate(PlayerRoutes.Playlist)
+                                    navController.openCollection(PlayerRoutes.Playlist)
                                 },
                                 onTrackListReorder = {
                                     viewModel.onEvent(
@@ -707,6 +803,14 @@ fun PlayerScreen(
                             }
                         }
                     }
+                }
+
+                if (isInLandscapeOrientation) {
+                    PlayerNavigationRail(
+                        selected = selectedDestination,
+                        onSelect = navController::navigateToTopLevel,
+                        modifier = Modifier.align(Alignment.CenterStart)
+                    )
                 }
 
                 Column(
@@ -796,14 +900,12 @@ fun PlayerScreen(
                                 onGoToAlbumClick = {
                                     viewModel.onEvent(PlayerScreenEvent.OnGoToAlbumClick(it))
                                     viewModel.onEvent(PlayerScreenEvent.OnPlayerExpandedChange(false))
-                                    navController.popBackStack(PlayerRoutes.Main, false)
-                                    navController.navigate(PlayerRoutes.Playlist)
+                                    navController.openCollection(PlayerRoutes.Playlist)
                                 },
                                 onGoToArtistClick = {
                                     viewModel.onEvent(PlayerScreenEvent.OnGoToArtistClick(it))
                                     viewModel.onEvent(PlayerScreenEvent.OnPlayerExpandedChange(false))
-                                    navController.popBackStack(PlayerRoutes.Main, false)
-                                    navController.navigate(PlayerRoutes.Playlist)
+                                    navController.openCollection(PlayerRoutes.Playlist)
                                 },
                                 onLyricsSheetExpandedChange = {
                                     viewModel.onEvent(
@@ -831,6 +933,33 @@ fun PlayerScreen(
                                 modifier = Modifier
                                     .align(alignment = Alignment.CenterHorizontally)
                                     .fillMaxWidth()
+                                    .then(
+                                        if (isInLandscapeOrientation && !isPlayerExpanded) {
+                                            Modifier
+                                                .padding(start = NavigationRailWidth)
+                                                .windowInsetsPadding(
+                                                    WindowInsets.systemBars
+                                                        .union(WindowInsets.displayCutout)
+                                                        .only(
+                                                            WindowInsetsSides.Horizontal +
+                                                                    WindowInsetsSides.Bottom
+                                                        )
+                                                )
+                                        } else Modifier
+                                    )
+                            )
+                        }
+                    }
+
+                    if (!isInLandscapeOrientation) {
+                        AnimatedVisibility(
+                            visible = !isPlayerExpanded,
+                            enter = expandVertically() + fadeIn(),
+                            exit = shrinkVertically() + fadeOut()
+                        ) {
+                            PlayerNavigationBar(
+                                selected = selectedDestination,
+                                onSelect = navController::navigateToTopLevel
                             )
                         }
                     }
@@ -931,6 +1060,7 @@ fun PlayerScreen(
 fun MainPlayerScreen(
     gridState: LazyGridState = rememberLazyGridState(),
     topBarTabs: List<Tab>,
+    selectedTab: Tab,
     defaultTab: Tab,
     onTabChange: (Tab) -> Unit = {},
     trackList: List<Track>,
@@ -960,8 +1090,7 @@ fun MainPlayerScreen(
     onFolderPlaylistSelection: (Playlist) -> Unit,
     replaceSearchWithFilter: Boolean,
     gridPlaylists: Boolean,
-    onGridPlaylistsClick: () -> Unit,
-    onSettingsClick: () -> Unit
+    onGridPlaylistsClick: () -> Unit
 ) {
     val context = LocalContext.current
 
@@ -1000,7 +1129,8 @@ fun MainPlayerScreen(
     LazyGridWithCollapsibleTabsTopBar(
         gridState = gridState,
         topBarTabs = topBarTabs,
-        defaultSelectedTab = defaultTab,
+        selectedTab = selectedTab,
+        defaultTab = defaultTab,
         onTabChange = {
             showSearchField = false
             searchFieldValue = ""
@@ -1009,17 +1139,10 @@ fun MainPlayerScreen(
             selectedTracks.clear()
             selectedPlaylists.clear()
 
+            gridState.requestScrollToItem(0)
             onTabChange(it)
         },
-        tabTitleTextStyle = MaterialTheme.typography.titleLarge.copy(
-            fontSize = lerp(
-                MaterialTheme.typography.titleLarge.fontSize,
-                MaterialTheme.typography.displaySmall.fontSize,
-                collapseFraction
-            ),
-            fontWeight = FontWeight.Bold
-        ),
-        topBarButtons = { tab ->
+        topBarContent = { tab ->
             AnimatedContent(
                 targetState = topBarContent,
                 label = "top-bar-search-bar-animation",
@@ -1031,20 +1154,27 @@ fun MainPlayerScreen(
                 when (state) {
                     TopBarContent.Default -> {
                         Row(
+                            verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Row {
-                                IconButton(
-                                    onClick = onSettingsClick
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Settings,
-                                        contentDescription = context.resources.getString(
-                                            R.string.settings
-                                        )
-                                    )
-                                }
+                            Text(
+                                text = context.resources.getString(R.string.library),
+                                style = MaterialTheme.typography.titleLarge.copy(
+                                    fontSize = lerp(
+                                        MaterialTheme.typography.headlineSmall.fontSize,
+                                        MaterialTheme.typography.headlineLarge.fontSize,
+                                        collapseFraction
+                                    ),
+                                    fontWeight = FontWeight.Bold
+                                ),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(start = 8.dp)
+                            )
 
+                            Row {
                                 if (tab == Tab.Tracks) {
                                     TrackSortButton(
                                         sort = trackSort,
@@ -1068,9 +1198,7 @@ fun MainPlayerScreen(
                                         }
                                     )
                                 }
-                            }
 
-                            Row {
                                 if (tab != Tab.Tracks) {
                                     IconButton(
                                         onClick = onGridPlaylistsClick
@@ -1731,16 +1859,4 @@ fun ScrollToTopAndLocateButtons(
             }
         }
     }
-}
-
-@Serializable
-private sealed interface PlayerRoutes {
-    @Serializable
-    data object Main : PlayerRoutes
-
-    @Serializable
-    data object Playlist : PlayerRoutes
-
-    @Serializable
-    data object MutablePlaylist : PlayerRoutes
 }

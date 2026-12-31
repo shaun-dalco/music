@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.sp
 import com.dn0ne.player.R
 import com.dn0ne.player.app.presentation.components.playback.PlainLyricsLine
 import com.dn0ne.player.app.presentation.components.topbar.ColumnWithCollapsibleTopBar
+import com.dn0ne.player.app.presentation.components.topbar.collapsingTitleAlignment
 import com.dn0ne.player.core.data.Settings
 
 @Composable
@@ -74,8 +75,8 @@ fun LyricsSettings(
                 ),
                 textAlign = TextAlign.Center,
                 modifier = Modifier
-                    .align(Alignment.Center)
-                    .padding(horizontal = 16.dp)
+                    .align(collapsingTitleAlignment(collapseFraction))
+                    .padding(horizontal = 24.dp)
             )
         },
         collapseFraction = {

@@ -51,7 +51,7 @@ fun TrackListItem(
                 onClick()
             }
             .background(
-                color = if (isCurrent) MaterialTheme.colorScheme.surfaceContainerLow else Color.Transparent
+                color = if (isCurrent) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
             )
             .padding(vertical = 8.dp)
             .padding(start = 8.dp, end = if (dragHandle != null) 8.dp else 0.dp),
@@ -67,7 +67,7 @@ fun TrackListItem(
             CoverArt(
                 uri = track.coverArtUri,
                 modifier = Modifier
-                    .size(60.dp)
+                    .size(52.dp)
                     .clip(ShapeDefaults.Small)
             )
 
@@ -77,7 +77,9 @@ fun TrackListItem(
                 Text(
                     text = track.title ?: context.resources.getString(R.string.unknown_title),
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = if (isCurrent) {
+                        MaterialTheme.colorScheme.onSecondaryContainer
+                    } else MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.basicMarquee()
                 )
                 Text(

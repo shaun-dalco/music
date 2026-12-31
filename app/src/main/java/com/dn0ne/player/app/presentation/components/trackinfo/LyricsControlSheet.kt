@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.lerp
 import com.dn0ne.player.R
 import com.dn0ne.player.app.domain.lyrics.Lyrics
 import com.dn0ne.player.app.presentation.components.topbar.ColumnWithCollapsibleTopBar
+import com.dn0ne.player.app.presentation.components.topbar.collapsingTitleAlignment
 
 @Composable
 fun LyricsControlSheet(
@@ -84,8 +85,8 @@ fun LyricsControlSheet(
                 ),
                 textAlign = TextAlign.Center,
                 modifier = Modifier
-                    .align(Alignment.Center)
-                    .padding(horizontal = 16.dp)
+                    .align(collapsingTitleAlignment(collapseFraction))
+                    .padding(horizontal = 24.dp)
             )
         },
         collapseFraction = {
