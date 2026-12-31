@@ -142,6 +142,12 @@ android {
         unitTests.isReturnDefaultValues = true
     }
 
+    packaging {
+        // yt-dlp's Python runtime and FFmpeg are executables shipped as native libraries,
+        // so they have to be extracted to disk at install time
+        jniLibs.useLegacyPackaging = true
+    }
+
     dependenciesInfo {
         includeInApk = false
         includeInBundle = false
@@ -163,6 +169,7 @@ dependencies {
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
@@ -179,6 +186,7 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.coil)
+    implementation(libs.coil.network.ktor3)
     implementation(libs.kmpalette.core)
     implementation(libs.materialkolor)
     implementation(libs.jaudiotagger)
@@ -190,7 +198,8 @@ dependencies {
     implementation(libs.reorderable)
     implementation(libs.scrollbars)
     implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.youtubedl.android.library)
+    implementation(libs.youtubedl.android.ffmpeg)
 
     testImplementation(libs.ktor.client.mock)
-    testImplementation(libs.kotlinx.coroutines.test)
 }

@@ -127,6 +127,8 @@ import com.dn0ne.player.app.presentation.navigation.TopLevelDestination
 import com.dn0ne.player.app.presentation.navigation.navigateToTopLevel
 import com.dn0ne.player.app.presentation.navigation.openCollection
 import com.dn0ne.player.findmusic.presentation.FindMusicScreen
+import com.dn0ne.player.downloader.presentation.DownloaderScreen
+import com.dn0ne.player.downloader.presentation.DownloaderViewModel
 import com.kmpalette.color
 import com.kmpalette.rememberDominantColorState
 import com.materialkolor.DynamicMaterialTheme
@@ -141,6 +143,7 @@ private val NavigationRailWidth = 80.dp
 @Composable
 fun PlayerScreen(
     viewModel: PlayerViewModel,
+    downloaderViewModel: DownloaderViewModel,
     onCoverArtPick: () -> Unit,
     onFolderPick: (scan: Boolean) -> Unit,
     onLyricsPick: () -> Unit,
@@ -270,6 +273,16 @@ fun PlayerScreen(
                 }
                 val isInLandscapeOrientation = isSystemInLandscapeOrientation()
 
+                val downloaderState by downloaderViewModel.state.collectAsState()
+                if (downloaderState.isOpenRequested) {
+                    LaunchedEffect(Unit) {
+                        viewModel.onEvent(PlayerScreenEvent.OnPlayerExpandedChange(false))
+                        viewModel.onEvent(PlayerScreenEvent.OnCloseSettingsClick)
+                        navController.navigateToTopLevel(TopLevelDestination.Downloader)
+                        downloaderViewModel.onOpened()
+                    }
+                }
+
                 var selectedTab by rememberSaveable {
                     mutableStateOf(viewModel.settings.defaultTab)
                 }
@@ -377,6 +390,19 @@ fun PlayerScreen(
                             onSettingsClick = {
                                 viewModel.onEvent(PlayerScreenEvent.OnSettingsClick)
                             }
+                        )
+                    }
+
+                    composable<PlayerRoutes.Downloader> {
+                        LaunchedEffect(Unit) {
+                            showLocateButton = false
+                            showScrollToTopButton = false
+                        }
+
+                        DownloaderScreen(
+                            viewModel = downloaderViewModel,
+                            onPlayTrack = viewModel::playTrackFromUri,
+                            modifier = Modifier.fillMaxSize()
                         )
                     }
 

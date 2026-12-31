@@ -1,0 +1,93 @@
+<resources>
+    <string name="downloader">Downloader</string>
+    <string name="downloader_link">Link to a track, video or playlist</string>
+    <string name="downloader_paste">Paste</string>
+    <string name="downloader_clear">Clear</string>
+    <string name="downloader_invalid_link">There is no link here</string>
+    <string name="downloader_video">Video</string>
+    <string name="downloader_download">Download</string>
+    <string name="downloader_choose_format">Choose format</string>
+    <string name="downloader_choose_items">Choose from playlist</string>
+    <string name="downloader_notice">Works with links from the sites yt-dlp supports. Only download what you own or have permission to save.</string>
+    <string name="downloader_waiting_for_wifi">Waiting for an unmetered network</string>
+    <string name="downloader_queued">Queued</string>
+    <string name="downloader_fetching">Getting info</string>
+    <string name="downloader_preparing">Preparing</string>
+    <string name="downloader_saving">Saving to library</string>
+    <string name="downloader_completed">Saved to library</string>
+    <string name="downloader_already_downloaded">Already in your library</string>
+    <string name="downloader_canceled">Canceled</string>
+    <string name="downloader_error_playlist">This link is a playlist</string>
+    <string name="downloader_error_live">Live streams can\'t be downloaded</string>
+    <string name="downloader_error_storage">Not enough free space</string>
+    <string name="downloader_error">Download failed</string>
+    <string name="downloader_retry">Retry</string>
+    <string name="downloader_remove">Remove from the list</string>
+    <string name="downloader_play">Play</string>
+    <string name="downloader_clear_finished">Clear finished</string>
+    <string name="downloader_cancel_all">Cancel all</string>
+    <string name="downloader_no_video_app">There is no app to play the video</string>
+    <string name="downloader_no_formats">There is nothing to choose from</string>
+    <string name="downloader_select_none">Clear selection</string>
+    <string name="downloader_audio_format">Audio format</string>
+    <string name="downloader_audio_format_explain">MP3 is converted, the others are saved as they are when available</string>
+    <string name="downloader_audio_quality">Audio quality</string>
+    <string name="downloader_video_quality">Video quality</string>
+    <string name="downloader_best">Best</string>
+    <string name="downloader_kbps">%1$d kbps</string>
+    <string name="downloader_embed_metadata">Embed metadata</string>
+    <string name="downloader_embed_metadata_explain">Title, artist, album and cover art</string>
+    <string name="downloader_crop_artwork">Square cover art</string>
+    <string name="downloader_crop_artwork_explain">Crop video thumbnails</string>
+    <string name="downloader_split_chapters">Split by chapters</string>
+    <string name="downloader_split_chapters_explain">Save each chapter of a mix or an album as a track</string>
+    <string name="downloader_skip_non_music">Skip non-music parts</string>
+    <string name="downloader_skip_non_music_explain">Cut intros and sponsors out of YouTube videos using SponsorBlock</string>
+    <string name="downloader_unmetered_only">Unmetered networks only</string>
+    <string name="downloader_unmetered_only_explain">Wait for Wi-Fi to start downloads</string>
+    <string name="downloader_connections">Connections per download</string>
+    <string name="downloader_rate_limit">Speed limit, KB/s</string>
+    <string name="downloader_no_limit">No limit</string>
+    <string name="downloader_proxy">Proxy</string>
+    <string name="downloader_ipv4">Force IPv4</string>
+    <string name="downloader_ipv4_explain">May help if downloads fail to start</string>
+    <string name="downloader_cookies">Use cookies</string>
+    <string name="downloader_cookies_explain">For content that requires signing in. Import a cookies.txt file exported from your browser</string>
+    <string name="downloader_cookies_import">Import cookies.txt</string>
+    <string name="downloader_cookies_delete">Delete cookies</string>
+    <string name="downloader_cookies_imported">Cookies imported</string>
+    <string name="downloader_cookies_invalid">This is not a cookies.txt file</string>
+    <string name="downloader_extra_arguments">Extra yt-dlp options</string>
+    <string name="downloader_auto_update">Update yt-dlp automatically</string>
+    <string name="downloader_auto_update_explain">Downloads stop working when sites change, updates fix that</string>
+    <string name="downloader_nightly">Nightly builds</string>
+    <string name="downloader_nightly_explain">Get fixes sooner, at the cost of stability</string>
+    <string name="downloader_update_now">Update yt-dlp</string>
+    <string name="downloader_version">Version %1$s</string>
+    <string name="downloader_version_packaged">Version packaged with the app</string>
+    <string name="downloader_updated">yt-dlp updated</string>
+    <string name="downloader_up_to_date">yt-dlp is up to date</string>
+    <string name="downloader_update_busy">Wait for downloads to finish first</string>
+    <string name="downloader_update_failed">Failed to update yt-dlp</string>
+
+    <plurals name="downloader_downloading_count">
+        <item quantity="one">Downloading %d file</item>
+        <item quantity="other">Downloading %d files</item>
+    </plurals>
+    <plurals name="downloader_queued_count">
+        <item quantity="one">%d more in the queue</item>
+        <item quantity="other">%d more in the queue</item>
+    </plurals>
+    <plurals name="downloader_completed_count">
+        <item quantity="one">%d download finished</item>
+        <item quantity="other">%d downloads finished</item>
+    </plurals>
+    <plurals name="downloader_failed_count">
+        <item quantity="one">%d download failed</item>
+        <item quantity="other">%d downloads failed</item>
+    </plurals>
+    <plurals name="downloader_download_count">
+        <item quantity="one">Download %d item</item>
+        <item quantity="other">Download %d items</item>
+    </plurals>
+</resources>

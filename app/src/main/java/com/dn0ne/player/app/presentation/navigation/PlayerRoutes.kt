@@ -14,6 +14,9 @@ sealed interface PlayerRoutes {
     data object FindMusic : PlayerRoutes
 
     @Serializable
+    data object Downloader : PlayerRoutes
+
+    @Serializable
     data object Playlist : PlayerRoutes
 
     @Serializable

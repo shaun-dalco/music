@@ -4,6 +4,7 @@ import android.app.Application
 import com.dn0ne.player.app.di.playerModule
 import com.dn0ne.player.core.di.appModule
 import com.dn0ne.player.findmusic.di.findMusicModule
+import com.dn0ne.player.downloader.di.downloaderModule
 import com.dn0ne.player.setup.di.setupModule
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
@@ -14,7 +15,7 @@ class PlayerApp: Application() {
 
         startKoin {
             androidContext(this@PlayerApp)
-            modules(appModule, setupModule, playerModule, findMusicModule)
+            modules(appModule, setupModule, playerModule, findMusicModule, downloaderModule)
         }
     }
 }
