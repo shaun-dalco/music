@@ -35,6 +35,7 @@ import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 import androidx.compose.material.icons.automirrored.rounded.ViewList
 import androidx.compose.material.icons.rounded.AddToQueue
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.FilterList
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
@@ -108,6 +109,8 @@ import com.dn0ne.player.app.presentation.components.topbar.TopBarContent
 import com.dn0ne.player.app.presentation.components.trackList
 import com.dn0ne.player.app.presentation.components.trackinfo.SearchField
 import com.dn0ne.player.app.presentation.components.trackinfo.TrackInfoSheet
+import com.dn0ne.player.downloader.presentation.DownloaderSheet
+import com.dn0ne.player.downloader.presentation.DownloaderViewModel
 import com.kmpalette.color
 import com.kmpalette.rememberDominantColorState
 import com.materialkolor.DynamicMaterialTheme
@@ -120,6 +123,7 @@ import kotlinx.serialization.Serializable
 @Composable
 fun PlayerScreen(
     viewModel: PlayerViewModel,
+    downloaderViewModel: DownloaderViewModel,
     onCoverArtPick: () -> Unit,
     onFolderPick: (scan: Boolean) -> Unit,
     onLyricsPick: () -> Unit,
@@ -442,6 +446,9 @@ fun PlayerScreen(
                             },
                             onSettingsClick = {
                                 viewModel.onEvent(PlayerScreenEvent.OnSettingsClick)
+                            },
+                            onDownloaderClick = {
+                                downloaderViewModel.open()
                             },
                             replaceSearchWithFilter = replaceSearchWithFilter,
                             gridPlaylists = gridPlaylists,
@@ -908,6 +915,12 @@ fun PlayerScreen(
                     )
                 }
 
+                DownloaderSheet(
+                    viewModel = downloaderViewModel,
+                    onPlayTrack = viewModel::playTrackFromUri,
+                    modifier = Modifier.fillMaxSize()
+                )
+
                 val settingsSheetState by viewModel.settingsSheetState.collectAsState()
                 SettingsSheet(
                     state = settingsSheetState,
@@ -961,7 +974,8 @@ fun MainPlayerScreen(
     replaceSearchWithFilter: Boolean,
     gridPlaylists: Boolean,
     onGridPlaylistsClick: () -> Unit,
-    onSettingsClick: () -> Unit
+    onSettingsClick: () -> Unit,
+    onDownloaderClick: () -> Unit
 ) {
     val context = LocalContext.current
 
@@ -1041,6 +1055,17 @@ fun MainPlayerScreen(
                                         imageVector = Icons.Rounded.Settings,
                                         contentDescription = context.resources.getString(
                                             R.string.settings
+                                        )
+                                    )
+                                }
+
+                                IconButton(
+                                    onClick = onDownloaderClick
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Download,
+                                        contentDescription = context.resources.getString(
+                                            R.string.open_downloader
                                         )
                                     )
                                 }

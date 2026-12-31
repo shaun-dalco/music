@@ -35,3 +35,8 @@
 -dontwarn javax.imageio.stream.ImageInputStream
 -dontwarn javax.imageio.stream.ImageOutputStream
 -dontwarn javax.swing.filechooser.FileFilter
+
+# yt-dlp and FFmpeg wrappers. They unpack their files with commons-compress, which finds the
+# implementations of zip extra fields by reflection
+-keep class com.yausername.** { *; }
+-keep class org.apache.commons.compress.archivers.zip.** { *; }
