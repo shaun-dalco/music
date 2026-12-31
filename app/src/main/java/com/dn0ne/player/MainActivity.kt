@@ -49,6 +49,9 @@ import com.dn0ne.player.app.presentation.components.snackbar.SnackbarController
 import com.dn0ne.player.app.presentation.components.snackbar.SnackbarEvent
 import com.dn0ne.player.core.data.MusicScanner
 import com.dn0ne.player.core.presentation.Routes
+import com.dn0ne.player.downloader.DownloadService
+import com.dn0ne.player.downloader.data.DownloadQueue
+import com.dn0ne.player.downloader.presentation.DownloaderViewModel
 import com.dn0ne.player.setup.data.SetupState
 import com.dn0ne.player.setup.presentation.SetupScreen
 import com.dn0ne.player.setup.presentation.SetupViewModel
@@ -186,6 +189,10 @@ class MainActivity : ComponentActivity() {
             Routes.Player
         } else Routes.Setup
 
+        // The activity gets the same intent again when it is recreated or opened from recents
+        val isFromRecents = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (savedInstanceState == null && !isFromRecents) openDownloaderIfRequested(intent)
+
         setContent {
             MusicPlayerTheme {
                 ScaffoldWithSnackbarEvents(modifier = Modifier.fillMaxSize()) {
@@ -278,6 +285,7 @@ class MainActivity : ComponentActivity() {
                             ) {
                                 PlayerScreen(
                                     viewModel = viewModel,
+                                    downloaderViewModel = getViewModel<DownloaderViewModel>(),
                                     onCoverArtPick = {
                                         pickCoverArt.launch(
                                             PickVisualMediaRequest(
@@ -402,6 +410,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        openDownloaderIfRequested(intent)
 
         if (intent.action == Intent.ACTION_VIEW) {
             val trackUri = intent.data
@@ -424,8 +433,19 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onStop() {
-        cacheDir?.deleteRecursively()
+        // yt-dlp keeps its temporary files there and may be working in the background
+        if (!get<DownloadQueue>().isWorking.value) cacheDir?.deleteRecursively()
         super.onStop()
+    }
+
+    private fun openDownloaderIfRequested(intent: Intent) {
+        when (intent.action) {
+            Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT)?.let {
+                getViewModel<DownloaderViewModel>().open(sharedText = it)
+            }
+
+            DownloadService.ACTION_OPEN_DOWNLOADER -> getViewModel<DownloaderViewModel>().open()
+        }
     }
 
     private fun checkAudioPermission(): Boolean =

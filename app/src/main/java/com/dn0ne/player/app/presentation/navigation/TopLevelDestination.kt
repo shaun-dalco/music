@@ -2,8 +2,10 @@ package com.dn0ne.player.app.presentation.navigation
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.LibraryMusic
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -35,6 +37,12 @@ enum class TopLevelDestination(
         labelResId = R.string.library,
         icon = Icons.Outlined.LibraryMusic,
         selectedIcon = Icons.Rounded.LibraryMusic
+    ),
+    Downloader(
+        route = PlayerRoutes.Downloader,
+        labelResId = R.string.downloader,
+        icon = Icons.Outlined.Download,
+        selectedIcon = Icons.Rounded.Download
     );
 
     companion object {
