@@ -52,6 +52,7 @@ import com.dn0ne.player.R
 import com.dn0ne.player.app.domain.metadata.Metadata
 import com.dn0ne.player.app.domain.track.Track
 import com.dn0ne.player.app.presentation.components.topbar.ColumnWithCollapsibleTopBar
+import com.dn0ne.player.app.presentation.components.topbar.collapsingTitleAlignment
 import com.dn0ne.player.app.presentation.components.NoteCard
 
 @Composable
@@ -94,8 +95,8 @@ fun ChangesSheet(
                     ),
                     textAlign = TextAlign.Center,
                     modifier = Modifier
-                        .align(Alignment.Center)
-                        .padding(horizontal = 16.dp)
+                        .align(collapsingTitleAlignment(collapseFraction))
+                        .padding(horizontal = 24.dp)
                 )
             },
             collapsedByDefault = true,

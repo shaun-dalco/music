@@ -39,10 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.lerp
 import com.dn0ne.player.R
 import com.dn0ne.player.app.domain.sort.SortOrder
 import com.dn0ne.player.app.domain.sort.TrackSort
@@ -112,24 +109,9 @@ fun Playlist(
     LazyColumnWithCollapsibleTopBar(
         listState = listState,
         topBarContent = {
-            Text(
-                text = playlist.name
-                    ?: context.resources.getString(R.string.unknown),
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontSize = lerp(
-                        start = MaterialTheme.typography.titleLarge.fontSize,
-                        stop = MaterialTheme.typography.headlineLarge.fontSize,
-                        fraction = collapseFraction
-                    ),
-                ),
-                softWrap = collapseFraction > .2f,
-                overflow = if (collapseFraction > .2f) {
-                    TextOverflow.Clip
-                } else TextOverflow.Ellipsis,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .padding(horizontal = if (collapseFraction > .2f) 28.dp else 108.dp)
+            CollectionHeader(
+                playlist = playlist,
+                collapseFraction = collapseFraction
             )
 
             AnimatedContent(

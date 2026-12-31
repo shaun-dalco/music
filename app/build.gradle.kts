@@ -118,7 +118,7 @@ android {
     applicationVariants.all {
         outputs.all {
             (this as com.android.build.gradle.internal.api.BaseVariantOutputImpl).outputFileName =
-                "lotus-${defaultConfig.versionName}-${name}.apk"
+                "music-${defaultConfig.versionName}-${name}.apk"
         }
     }
 

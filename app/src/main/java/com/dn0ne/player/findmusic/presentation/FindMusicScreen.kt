@@ -66,13 +66,9 @@ import com.dn0ne.player.findmusic.presentation.components.OnlineTrackItem
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 
-/**
- * @param onBackClick null hides the back button
- * @param onPreviewStart called before a preview plays, to pause the main player
- */
+/** @param onPreviewStart called before a preview plays, to pause the main player */
 @Composable
 fun FindMusicScreen(
-    onBackClick: (() -> Unit)?,
     onPreviewStart: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: FindMusicViewModel = koinViewModel()
@@ -95,7 +91,6 @@ fun FindMusicScreen(
         state = state,
         preview = preview,
         unconfiguredProviderNames = viewModel.unconfiguredProviderNames,
-        onBackClick = onBackClick,
         onDownload = download,
         onEvent = { event ->
             if (event is FindMusicEvent.OnPreviewClick) onPreviewStart()
@@ -110,7 +105,6 @@ fun FindMusicContent(
     state: FindMusicState,
     preview: PreviewState,
     unconfiguredProviderNames: List<String>,
-    onBackClick: (() -> Unit)?,
     onDownload: (List<OnlineTrack>) -> Unit,
     onEvent: (FindMusicEvent) -> Unit,
     modifier: Modifier = Modifier
@@ -139,9 +133,7 @@ fun FindMusicContent(
             TopBar(
                 showDownloads = showDownloads,
                 activeDownloadCount = state.activeDownloadCount,
-                onBackClick = if (showDownloads) {
-                    { showDownloads = false }
-                } else onBackClick,
+                onBackClick = { showDownloads = false },
                 onDownloadsClick = { showDownloads = true }
             )
         }
@@ -250,7 +242,7 @@ fun FindMusicContent(
 private fun TopBar(
     showDownloads: Boolean,
     activeDownloadCount: Int,
-    onBackClick: (() -> Unit)?,
+    onBackClick: () -> Unit,
     onDownloadsClick: () -> Unit
 ) {
     Box(
@@ -259,7 +251,7 @@ private fun TopBar(
             .height(60.dp)
             .padding(horizontal = 12.dp)
     ) {
-        if (onBackClick != null) {
+        if (showDownloads) {
             IconButton(
                 onClick = onBackClick,
                 modifier = Modifier.align(Alignment.CenterStart)

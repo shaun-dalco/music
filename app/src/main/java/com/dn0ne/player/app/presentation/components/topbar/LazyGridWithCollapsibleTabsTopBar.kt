@@ -2,35 +2,18 @@ package com.dn0ne.player.app.presentation.components.topbar
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibilityScope
-import androidx.compose.animation.ExperimentalSharedTransitionApi
-import androidx.compose.animation.SharedTransitionLayout
-import androidx.compose.animation.SharedTransitionScope
-import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -38,62 +21,49 @@ import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ShapeDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.util.fastFirstOrNull
 import com.dn0ne.player.app.presentation.components.animatable.rememberAnimatable
 import com.dn0ne.player.app.presentation.components.isSystemInLandscapeOrientation
 import kotlinx.coroutines.launch
 import my.nanihadesuka.compose.LazyVerticalGridScrollbar
 import my.nanihadesuka.compose.ScrollbarSettings
 
-@OptIn(
-    ExperimentalFoundationApi::class, ExperimentalSharedTransitionApi::class,
-    ExperimentalMaterial3Api::class
-)
 @Composable
 fun LazyGridWithCollapsibleTabsTopBar(
     topBarTabs: List<Tab>,
-    defaultSelectedTab: Tab = Tab.Tracks,
+    selectedTab: Tab,
+    defaultTab: Tab = Tab.Tracks,
     onTabChange: (tab: Tab) -> Unit = {},
-    tabTitleTextStyle: TextStyle = MaterialTheme.typography.headlineLarge,
-    tabRowTitleTextStyle: TextStyle = MaterialTheme.typography.titleLarge,
-    topBarButtons: @Composable BoxScope.(tab: Tab) -> Unit = {},
-    minTopBarHeight: Dp = 60.dp,
-    maxTopBarHeight: Dp = 250.dp,
-    maxTopBarHeightLandscape: Dp = 150.dp,
+    topBarContent: @Composable BoxScope.(tab: Tab) -> Unit = {},
+    minTopBarHeight: Dp = 116.dp,
+    maxTopBarHeight: Dp = 164.dp,
+    maxTopBarHeightLandscape: Dp = 124.dp,
     collapsedByDefault: Boolean = false,
     collapseFraction: (Float) -> Unit = {},
     gridState: LazyGridState = rememberLazyGridState(),
@@ -175,24 +145,6 @@ fun LazyGridWithCollapsibleTabsTopBar(
         }
     }
 
-    var selectedTab by rememberSaveable {
-        mutableStateOf(defaultSelectedTab)
-    }
-    var showTabRow by remember {
-        mutableStateOf(false)
-    }
-    val isColumnScrollInProgress by remember {
-        derivedStateOf {
-            gridState.isScrollInProgress
-        }
-    }
-
-    LaunchedEffect(isColumnScrollInProgress) {
-        if (showTabRow && isColumnScrollInProgress) {
-            showTabRow = false
-        }
-    }
-
     Box(
         modifier = modifier
             .nestedScroll(topBarScrollConnection)
@@ -206,10 +158,9 @@ fun LazyGridWithCollapsibleTabsTopBar(
                 targetState = selectedTab,
                 label = "column-tab-animation",
             ) { tabIndex ->
-                if (selectedTab != defaultSelectedTab) {
+                if (selectedTab != defaultTab) {
                     BackHandler {
-                        selectedTab = defaultSelectedTab
-                        onTabChange(defaultSelectedTab)
+                        onTabChange(defaultTab)
                     }
                 }
 
@@ -253,287 +204,85 @@ fun LazyGridWithCollapsibleTabsTopBar(
                 .fillMaxWidth()
                 .height(with(density) { topBarHeight.value.toDp() })
         ) {
-            val tabListState = rememberLazyListState()
-            val viewportWidth by remember {
-                derivedStateOf {
-                    tabListState.layoutInfo.viewportSize.width
-                }
-            }
-            val boundTransformAnimationSpec = remember { spring<Rect>() }
-            val contentAnimationSpec = remember { spring<Float>() }
-
             CompositionLocalProvider(
                 LocalContentColor provides MaterialTheme.colorScheme.onSurface
             ) {
-                SharedTransitionLayout {
-                    val selectedTabIndex by remember {
-                        derivedStateOf {
-                            topBarTabs.indexOf(selectedTab)
-                        }
+                Column {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f)
+                    ) {
+                        topBarContent(selectedTab)
                     }
-                    AnimatedContent(
-                        targetState = showTabRow,
-                        transitionSpec = {
-                            scaleIn(contentAnimationSpec, initialScale = 1.5f) +
-                                    fadeIn(contentAnimationSpec) togetherWith
-                                    scaleOut(contentAnimationSpec, targetScale = 1.5f) +
-                                    fadeOut(contentAnimationSpec)
-                        },
-                        label = "top-bar-title-animation"
-                    ) { state ->
-                        when (state) {
-                            false -> {
-                                val listItemsCount by remember {
-                                    derivedStateOf {
-                                        tabListState.layoutInfo.totalItemsCount
-                                    }
-                                }
 
-                                LaunchedEffect(listItemsCount) {
-                                    tabListState.scrollToItem(
-                                        index = selectedTabIndex + 1,
-                                    )
-
-                                    tabListState.scrollToItem(
-                                        index = selectedTabIndex + 1,
-                                        scrollOffset = -viewportWidth / 2 + (tabListState
-                                            .layoutInfo
-                                            .visibleItemsInfo
-                                            .fastFirstOrNull { it.index == selectedTabIndex + 1 }?.size ?: 0) / 2
-                                    )
-                                }
-
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .clickable(
-                                            interactionSource = remember {
-                                                MutableInteractionSource()
-                                            },
-                                            indication = null
-                                        ) {
-                                            showTabRow = true
-                                        }
-                                ) {
-                                    TabTitle(
-                                        selectedTab = selectedTab,
-                                        style = tabTitleTextStyle,
-                                        sharedTransitionScope = this@SharedTransitionLayout,
-                                        animatedVisibilityScope = this@AnimatedContent,
-                                        boundTransformAnimationSpec = boundTransformAnimationSpec,
-                                        modifier = Modifier.align(Alignment.Center)
-                                    )
-
-                                    topBarButtons(selectedTab)
-                                }
-                            }
-
-                            true -> {
-                                LaunchedEffect(Unit) {
-                                    tabListState.scrollToItem(
-                                        index = topBarTabs.indexOf(selectedTab) + 1,
-                                    )
-
-                                    tabListState.scrollToItem(
-                                        index = topBarTabs.indexOf(selectedTab) + 1,
-                                        scrollOffset = -viewportWidth / 2 + (tabListState
-                                            .layoutInfo
-                                            .visibleItemsInfo
-                                            .fastFirstOrNull { it.index == topBarTabs.indexOf(selectedTab) + 1 }?.size ?: 0) / 2
-                                    )
-                                }
-
-                                LazyRow(
-                                    state = tabListState,
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .clickable(
-                                            interactionSource = remember {
-                                                MutableInteractionSource()
-                                            },
-                                            indication = null
-                                        ) {
-                                            showTabRow = false
-                                        },
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    item {
-                                        Spacer(
-                                            modifier = Modifier.width(
-                                                with(density) {
-                                                    (viewportWidth / 2.5f).toDp()
-                                                }
-                                            )
-                                        )
-                                    }
-
-                                    itemsIndexed(
-                                        items = topBarTabs,
-                                        key = { index, tab -> "$index-$tab" }
-                                    ) { index, tab ->
-                                        TabRowTitle(
-                                            selectedTab = selectedTab,
-                                            tab = tab,
-                                            style = tabRowTitleTextStyle,
-                                            onClick = {
-                                                selectedTab = tab
-                                                onTabChange(tab)
-                                                showTabRow = false
-                                            },
-                                            sharedTransitionScope = this@SharedTransitionLayout,
-                                            animatedVisibilityScope = this@AnimatedContent,
-                                            boundTransformAnimationSpec = boundTransformAnimationSpec
-                                        )
-                                    }
-
-                                    item {
-                                        Spacer(
-                                            modifier = Modifier.width(
-                                                with(density) {
-                                                    (viewportWidth / 2.5f).toDp()
-                                                }
-                                            )
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
+                    TabChips(
+                        tabs = topBarTabs,
+                        selectedTab = selectedTab,
+                        onTabClick = onTabChange,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(56.dp)
+                    )
                 }
             }
         }
     }
 }
 
-@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
-fun TabTitle(
+private fun TabChips(
+    tabs: List<Tab>,
     selectedTab: Tab,
-    style: TextStyle,
-    sharedTransitionScope: SharedTransitionScope,
-    animatedVisibilityScope: AnimatedVisibilityScope,
-    boundTransformAnimationSpec: FiniteAnimationSpec<Rect>,
+    onTabClick: (Tab) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    with(sharedTransitionScope) {
-        Column(
-            modifier = modifier
-                .width(IntrinsicSize.Min)
-        ) {
-            val context = LocalContext.current
-            Text(
-                text = context.resources.getString(selectedTab.titleResId),
-                style = style,
-                modifier = Modifier
-                    .sharedBounds(
-                        sharedContentState = rememberSharedContentState(selectedTab),
-                        animatedVisibilityScope = animatedVisibilityScope,
-                        boundsTransform = { _, _ ->
-                            boundTransformAnimationSpec
-                        }
-                    )
-            )
+    val selectedIndex = tabs.indexOf(selectedTab)
+    val listState = rememberLazyListState()
 
-            Box(
-                modifier = Modifier
-                    .sharedBounds(
-                        sharedContentState = rememberSharedContentState(
-                            "indicator"
-                        ),
-                        animatedVisibilityScope = animatedVisibilityScope,
-                        resizeMode = SharedTransitionScope.ResizeMode.RemeasureToBounds,
-                        boundsTransform = { _, _ ->
-                            boundTransformAnimationSpec
-                        }
-                    )
-                    .fillMaxWidth()
-                    .height(2.dp)
-                    .clip(ShapeDefaults.ExtraLarge)
-                    .background(
-                        color = MaterialTheme.colorScheme.primary
-                    )
-            )
+    LaunchedEffect(selectedIndex) {
+        val layoutInfo = listState.layoutInfo
+        val isFullyVisible = layoutInfo.visibleItemsInfo.any {
+            it.index == selectedIndex &&
+                    it.offset >= 0 &&
+                    it.offset + it.size <= layoutInfo.viewportEndOffset
+        }
+        if (!isFullyVisible && selectedIndex >= 0) {
+            listState.animateScrollToItem(selectedIndex)
         }
     }
-}
 
-@OptIn(ExperimentalSharedTransitionApi::class)
-@Composable
-fun TabRowTitle(
-    selectedTab: Tab,
-    tab: Tab,
-    style: TextStyle,
-    onClick: () -> Unit,
-    sharedTransitionScope: SharedTransitionScope,
-    animatedVisibilityScope: AnimatedVisibilityScope,
-    boundTransformAnimationSpec: FiniteAnimationSpec<Rect>,
-    modifier: Modifier = Modifier
-) {
-    with(sharedTransitionScope) {
-        Column(
-            modifier = modifier
-                .width(IntrinsicSize.Min)
-                .heightIn(min = 60.dp)
-                .clickable(
-                    interactionSource = remember {
-                        MutableInteractionSource()
-                    },
-                    indication = null
-                ) {
-                    onClick()
-                }
-                .padding(horizontal = 14.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            val context = LocalContext.current
-            key("$selectedTab-$tab") {
-                Text(
-                    text = context.resources.getString(tab.titleResId),
-                    style = style,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .sharedBounds(
-                            sharedContentState = rememberSharedContentState(tab),
-                            animatedVisibilityScope = animatedVisibilityScope,
-                            boundsTransform = { _, _ ->
-                                boundTransformAnimationSpec
-                            }
-                        )
-                )
-
-                val primary = MaterialTheme.colorScheme.primary
-                val color by remember {
-                    mutableStateOf(
-                        if (selectedTab == tab) {
-                            primary
-                        } else Color.Transparent
+    LazyRow(
+        state = listState,
+        contentPadding = PaddingValues(horizontal = 20.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+    ) {
+        items(
+            items = tabs,
+            key = { it }
+        ) { tab ->
+            FilterChip(
+                selected = tab == selectedTab,
+                onClick = {
+                    if (tab != selectedTab) onTabClick(tab)
+                },
+                label = {
+                    Text(
+                        text = stringResource(tab.titleResId),
+                        style = MaterialTheme.typography.labelLarge
                     )
-                }
-                Box(
-                    modifier = Modifier
-                        .sharedBounds(
-                            sharedContentState = rememberSharedContentState(
-                                if (color != Color.Transparent) {
-                                    "indicator"
-                                } else {
-                                    "invisible-indicator"
-                                }
-                            ),
-                            animatedVisibilityScope = animatedVisibilityScope,
-                            resizeMode = SharedTransitionScope.ResizeMode.RemeasureToBounds,
-                            boundsTransform = { _, _ ->
-                                boundTransformAnimationSpec
-                            }
-                        )
-                        .fillMaxWidth()
-                        .height(2.dp)
-                        .clip(ShapeDefaults.ExtraLarge)
-                        .background(
-                            color = color
-                        )
+                },
+                shape = CircleShape,
+                border = null,
+                colors = FilterChipDefaults.filterChipColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                 )
-            }
+            )
         }
     }
 }

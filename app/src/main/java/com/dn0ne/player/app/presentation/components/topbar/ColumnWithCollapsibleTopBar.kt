@@ -28,6 +28,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -43,11 +44,15 @@ import kotlinx.coroutines.launch
 import my.nanihadesuka.compose.LazyColumnScrollbar
 import my.nanihadesuka.compose.ScrollbarSettings
 
+/** Places a page title at the start when the top bar is expanded and centres it as it collapses. */
+fun collapsingTitleAlignment(collapseFraction: Float): Alignment =
+    BiasAlignment(horizontalBias = -collapseFraction, verticalBias = 0f)
+
 @Composable
 fun ColumnWithCollapsibleTopBar(
     topBarContent: @Composable BoxScope.() -> Unit,
     minTopBarHeight: Dp = 60.dp,
-    maxTopBarHeight: Dp = 250.dp,
+    maxTopBarHeight: Dp = 180.dp,
     maxTopBarHeightLandscape: Dp = 150.dp,
     collapsedByDefault: Boolean = false,
     collapseFraction: (Float) -> Unit = {},
