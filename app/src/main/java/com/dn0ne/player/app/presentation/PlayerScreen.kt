@@ -126,6 +126,7 @@ import com.dn0ne.player.app.presentation.navigation.PlayerRoutes
 import com.dn0ne.player.app.presentation.navigation.TopLevelDestination
 import com.dn0ne.player.app.presentation.navigation.navigateToTopLevel
 import com.dn0ne.player.app.presentation.navigation.openCollection
+import com.dn0ne.player.findmusic.presentation.FindMusicScreen
 import com.dn0ne.player.downloader.presentation.DownloaderScreen
 import com.dn0ne.player.downloader.presentation.DownloaderViewModel
 import com.kmpalette.color
@@ -576,6 +577,20 @@ fun PlayerScreen(
                                     !gridPlaylists
                                 )
                             }
+                        )
+                    }
+
+                    composable<PlayerRoutes.FindMusic> {
+                        LaunchedEffect(Unit) {
+                            showScrollToTopButton = false
+                            showLocateButton = false
+                        }
+
+                        FindMusicScreen(
+                            onPreviewStart = {
+                                viewModel.onEvent(PlayerScreenEvent.OnPauseClick)
+                            },
+                            modifier = Modifier.fillMaxSize()
                         )
                     }
 

@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -9,6 +11,22 @@ plugins {
 val splitApks = !project.hasProperty("noSplits")
 val abiFilterList = (properties["ABI_FILTERS"] as? String)?.split(';').orEmpty()
 val abiCodes = mapOf("armeabi-v7a" to 1, "arm64-v8a" to 2, "x86" to 3, "x86_64" to 4)
+
+// Find Music settings, read from local.properties, then Gradle properties, then the environment.
+// See docs/find-music.md.
+val localProperties = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+}
+
+fun findMusicSetting(property: String, environmentVariable: String): String? =
+    localProperties.getProperty(property)
+        ?: findProperty(property) as? String
+        ?: System.getenv(environmentVariable)
+
+fun stringLiteral(value: String?) =
+    "\"${value.orEmpty().trim().replace("\\", "\\\\").replace("\"", "\\\"")}\""
+
+fun booleanLiteral(value: String?) = (value?.trim()?.toBooleanStrict() ?: true).toString()
 
 android {
     namespace = "com.dn0ne.player"
@@ -35,6 +53,27 @@ android {
                 abiFilters.addAll(abiFilterList)
             }
         }
+
+        buildConfigField(
+            "String",
+            "JAMENDO_CLIENT_ID",
+            stringLiteral(findMusicSetting("jamendo.clientId", "JAMENDO_CLIENT_ID"))
+        )
+        buildConfigField(
+            "String",
+            "AUDIUS_API_KEY",
+            stringLiteral(findMusicSetting("audius.apiKey", "AUDIUS_API_KEY"))
+        )
+        buildConfigField(
+            "boolean",
+            "JAMENDO_DOWNLOADS_ENABLED",
+            booleanLiteral(findMusicSetting("jamendo.downloadsEnabled", "JAMENDO_DOWNLOADS_ENABLED"))
+        )
+        buildConfigField(
+            "boolean",
+            "AUDIUS_DOWNLOADS_ENABLED",
+            booleanLiteral(findMusicSetting("audius.downloadsEnabled", "AUDIUS_DOWNLOADS_ENABLED"))
+        )
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -92,6 +131,15 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
+    }
+
+    // Device tests use the same audio files as unit tests
+    sourceSets["androidTest"].resources.srcDir("src/test/resources")
+
+    testOptions {
+        // Lets unit tests run code that writes to the Android log
+        unitTests.isReturnDefaultValues = true
     }
 
     packaging {
@@ -149,6 +197,9 @@ dependencies {
     implementation(libs.realm.library.base)
     implementation(libs.reorderable)
     implementation(libs.scrollbars)
+    implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.youtubedl.android.library)
     implementation(libs.youtubedl.android.ffmpeg)
+
+    testImplementation(libs.ktor.client.mock)
 }

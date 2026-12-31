@@ -5,9 +5,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.LibraryMusic
+import androidx.compose.material.icons.outlined.TravelExplore
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.LibraryMusic
+import androidx.compose.material.icons.rounded.TravelExplore
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination
@@ -37,6 +39,12 @@ enum class TopLevelDestination(
         labelResId = R.string.library,
         icon = Icons.Outlined.LibraryMusic,
         selectedIcon = Icons.Rounded.LibraryMusic
+    ),
+    FindMusic(
+        route = PlayerRoutes.FindMusic,
+        labelResId = R.string.find_music,
+        icon = Icons.Outlined.TravelExplore,
+        selectedIcon = Icons.Rounded.TravelExplore
     ),
     Downloader(
         route = PlayerRoutes.Downloader,
