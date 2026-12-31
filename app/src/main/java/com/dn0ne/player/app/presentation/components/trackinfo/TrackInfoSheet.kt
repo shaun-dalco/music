@@ -54,6 +54,7 @@ import com.dn0ne.player.app.domain.metadata.Metadata
 import com.dn0ne.player.app.domain.metadata.MetadataSearchResult
 import com.dn0ne.player.app.presentation.components.CoverArt
 import com.dn0ne.player.app.presentation.components.topbar.ColumnWithCollapsibleTopBar
+import com.dn0ne.player.app.presentation.components.topbar.collapsingTitleAlignment
 import java.util.Date
 import kotlin.math.roundToInt
 
@@ -192,8 +193,8 @@ fun TrackInfoSheet(
                                 ),
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier
-                                    .align(Alignment.Center)
-                                    .padding(horizontal = 16.dp)
+                                    .align(collapsingTitleAlignment(collapseFraction))
+                                    .padding(horizontal = 24.dp)
                             )
                         },
                         collapseFraction = {

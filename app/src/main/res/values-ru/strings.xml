@@ -7,7 +7,7 @@
     <string name="get_started">Начать</string>
     <string name="permissions">Разрешения</string>
     <string name="audio">Аудио</string>
-    <string name="explain_audio_permission_requirement">Lotus требует его, чтобы воспроизводить вашу замечательную музыку</string>
+    <string name="explain_audio_permission_requirement">Music требует его, чтобы воспроизводить вашу замечательную музыку</string>
     <string name="grant_permission">Дать разрешение</string>
     <string name="next">Далее</string>
     <string name="grant_permission_in_settings">Пожалуйста, дайте разрешение в настройках</string>
@@ -329,4 +329,28 @@
 
     <string name="copy_error">Скопировать ошибку</string>
     <string name="select_all">Выбрать все</string>
+
+    <!-- Navigation and home -->
+    <string name="home">Главная</string>
+    <string name="library">Медиатека</string>
+    <string name="play_all">Слушать всё</string>
+    <string name="shuffle_all">Перемешать</string>
+    <string name="recently_added">Недавно добавленные</string>
+    <string name="see_all">Все</string>
+    <string name="play">Воспроизвести</string>
+    <string name="pause">Пауза</string>
+    <string name="next_track">Следующий трек</string>
+    <string name="previous_track">Предыдущий трек</string>
+    <plurals name="track_count_label">
+        <item quantity="one">%d трек</item>
+        <item quantity="few">%d трека</item>
+        <item quantity="many">%d треков</item>
+        <item quantity="other">%d трека</item>
+    </plurals>
+    <plurals name="tracks_on_device">
+        <item quantity="one">%d трек на устройстве</item>
+        <item quantity="few">%d трека на устройстве</item>
+        <item quantity="many">%d треков на устройстве</item>
+        <item quantity="other">%d трека на устройстве</item>
+    </plurals>
 </resources>

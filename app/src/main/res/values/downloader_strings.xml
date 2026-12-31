@@ -1,6 +1,5 @@
 <resources>
     <string name="downloader">Downloader</string>
-    <string name="open_downloader">Open downloader</string>
     <string name="downloader_link">Link to a track, video or playlist</string>
     <string name="downloader_paste">Paste</string>
     <string name="downloader_clear">Clear</string>

@@ -1,7 +1,7 @@
 <div align="center">
   <img src="fastlane/metadata/android/en-US/images/icon-fit.png" width="200px" />
 
-  # Lotus
+  # Music
 
   ### Music player for Android
   
@@ -11,38 +11,32 @@
 
 <div align="center">
   <div>
-    <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="24%" />
-    <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="24%" />
-    <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="24%" />
-    <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="24%" />
-    <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" width="24%" />
-    <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" width="24%" />
-    <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7.png" width="24%" />
-    <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/8.png" width="24%" />
+    <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="32%" />
+    <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="32%" />
+    <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="32%" />
+    <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="32%" />
+    <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" width="32%" />
+    <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" width="32%" />
   </div>
 </div>
 
 ## Features
 - Enjoy your favorite music in a variety of formats, including MP3, FLAC, OGG, WAV, and more
+- Start from a Home page with your recently added tracks, playlists, albums and artists
 - Easily browse tracks, albums, artists, and genres, and create custom playlists
 - Enhance your listening experience with synchronized lyrics from [LRCLIB](https://lrclib.net/)
 - Manually update track details or fetch accurate info from [MusicBrainz](https://musicbrainz.org/)
 - Download audio and video from links with the built-in downloader, based on [Seal](https://github.com/junkfood02/Seal) and [yt-dlp](https://github.com/yt-dlp/yt-dlp). Only download what you own or have permission to save
 - Designed with [Material You](https://m3.material.io/) and supports dynamic color palettes
 
-## Download
-Latest stable version is available on [GitHub releases](https://github.com/dn0ne/lotus/releases/latest)
-
-Stable releases are also available on [F-Droid](https://f-droid.org/packages/com.dn0ne.lotus)
-
 ## Support
-If you enjoy using Lotus, consider [buying me a coffee](https://en.liberapay.com/dn0ne/donate)!
+If you enjoy this app, consider [buying the developer of Lotus a coffee](https://en.liberapay.com/dn0ne/donate)!
 
 ## Build
 1. **Get the Source Code**  
    - Clone the repository or download the source code:
      ```bash
-     git clone https://github.com/dn0ne/lotus.git
+     git clone https://github.com/shaun-dalco/music.git
      ```
 
 2. **Open project in Android Studio**  
@@ -58,6 +52,8 @@ If you enjoy using Lotus, consider [buying me a coffee](https://en.liberapay.com
 That's it! The app should now be running. 
 
 ## Credits
+Music is based on [Lotus](https://github.com/dn0ne/lotus) by dn0ne
+
 Some UI elements are inspired by [Vanilla](https://github.com/vanilla-music/vanilla)
 
 Lyrics UI is inspired by [Beautiful Lyrics](https://github.com/surfbryce/beautiful-lyrics)
@@ -73,4 +69,4 @@ Lyrics UI is inspired by [Beautiful Lyrics](https://github.com/surfbryce/beautif
 The downloader is adapted from [Seal](https://github.com/junkfood02/Seal) (GPLv3) and runs [yt-dlp](https://github.com/yt-dlp/yt-dlp) and [FFmpeg](https://ffmpeg.org/) through [youtubedl-android](https://github.com/JunkFood02/youtubedl-android) (GPLv3)
 
 ## License
-Lotus is licensed under [GPLv3](LICENSE.md)
+Music is licensed under [GPLv3](LICENSE.md)

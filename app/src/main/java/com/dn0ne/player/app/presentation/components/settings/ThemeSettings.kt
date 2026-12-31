@@ -55,6 +55,7 @@ import com.dn0ne.player.R
 import com.dn0ne.player.app.presentation.components.settings.Theme.Appearance
 import com.dn0ne.player.app.presentation.components.settings.Theme.PaletteStyle
 import com.dn0ne.player.app.presentation.components.topbar.ColumnWithCollapsibleTopBar
+import com.dn0ne.player.app.presentation.components.topbar.collapsingTitleAlignment
 import com.dn0ne.player.core.data.Settings
 import com.kmpalette.DominantColorState
 import com.materialkolor.DynamicMaterialTheme
@@ -94,8 +95,8 @@ fun ThemeSettings(
                 ),
                 textAlign = TextAlign.Center,
                 modifier = Modifier
-                    .align(Alignment.Center)
-                    .padding(horizontal = 16.dp)
+                    .align(collapsingTitleAlignment(collapseFraction))
+                    .padding(horizontal = 24.dp)
             )
         },
         collapseFraction = {

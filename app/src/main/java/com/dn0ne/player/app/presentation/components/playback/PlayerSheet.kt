@@ -6,6 +6,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.calculateTargetValue
 import androidx.compose.animation.core.spring
@@ -38,7 +39,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -50,8 +50,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Lyrics
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material.icons.rounded.RepeatOne
 import androidx.compose.material.icons.rounded.Shuffle
@@ -80,6 +78,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
@@ -94,9 +93,9 @@ import com.dn0ne.player.app.presentation.components.TrackMenuButton
 import com.dn0ne.player.app.presentation.components.isSystemInLandscapeOrientation
 import com.dn0ne.player.app.presentation.components.settings.Theme
 import com.dn0ne.player.core.data.Settings
+import kotlin.math.absoluteValue
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import kotlin.math.absoluteValue
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -158,11 +157,18 @@ fun PlayerSheet(
         }
     }
 
+    val miniPlayerMargin by animateDpAsState(
+        targetValue = if (isExpanded) 0.dp else 8.dp,
+        label = "mini-player-margin"
+    )
+
     AnimatedContent(
         targetState = isExpanded,
         label = "player-content",
         modifier = modifier
             .fillMaxWidth()
+            .padding(horizontal = miniPlayerMargin)
+            .padding(bottom = miniPlayerMargin)
             .graphicsLayer {
                 this.translationY = translationY.value
 
@@ -172,12 +178,7 @@ fun PlayerSheet(
                 this.shape = if (isExpanded) {
                     RoundedCornerShape(cornerRadius)
                 } else {
-                    RoundedCornerShape(
-                        topStart = 36.dp,
-                        topEnd = 36.dp,
-                        bottomStart = cornerRadius,
-                        bottomEnd = cornerRadius
-                    )
+                    RoundedCornerShape(24.dp)
                 }
             }
             .draggable(
@@ -221,7 +222,7 @@ fun PlayerSheet(
                     }
                 }
             )
-            .background(color = MaterialTheme.colorScheme.surfaceContainer)
+            .background(color = MaterialTheme.colorScheme.surfaceContainerHigh)
 
     ) { state ->
         when (state) {
@@ -361,14 +362,13 @@ fun BottomPlayer(
                         label = "bottom-player-progress"
                     ).value
                 )
-                .background(color = MaterialTheme.colorScheme.surfaceContainerHigh)
+                .background(color = MaterialTheme.colorScheme.secondaryContainer)
         )
 
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(28.dp),
+                .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -421,29 +421,12 @@ fun BottomPlayer(
             Row(
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                if (isPlaying) {
-                    IconButton(
-                        onClick = onPauseClick,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Pause,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.size(48.dp)
-                        )
-                    }
-                } else {
-                    IconButton(
-                        onClick = onPlayClick,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.PlayArrow,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.size(48.dp)
-                        )
-                    }
-                }
+                PlayPauseButton(
+                    isPlaying = isPlaying,
+                    onPlayClick = onPlayClick,
+                    onPauseClick = onPauseClick,
+                    modifier = Modifier.size(48.dp)
+                )
 
                 IconButton(
                     onClick = onSeekToNextClick
@@ -452,7 +435,7 @@ fun BottomPlayer(
                     val isRtl = layoutDirection == LayoutDirection.Rtl
                     Icon(
                         imageVector = Icons.Rounded.SkipNext,
-                        contentDescription = null,
+                        contentDescription = stringResource(R.string.next_track),
                         tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier
                             .size(36.dp)
@@ -548,80 +531,87 @@ fun ExpandedPlayer(
                     }
 
 
-                    Row {
+                    TrackMenuButton(
+                        onPlayNextClick = onPlayNextClick,
+                        onAddToQueueClick = onAddToQueueClick,
+                        onAddToPlaylistClick = onAddToPlaylistClick,
+                        onViewTrackInfoClick = onViewTrackInfoClick,
+                        onGoToAlbumClick = onGoToAlbumClick,
+                        onGoToArtistClick = onGoToArtistClick
+                    )
+                }
+
+                Row(
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 16.dp)
+                        .align(Alignment.BottomCenter)
+                ) {
+                    IconButton(
+                        onClick = {
+                            showSleepTimerSheet = true
+                        }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Timer,
+                            contentDescription = context.resources.getString(R.string.set_sleep_timer),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    AnimatedVisibility(
+                        visible = playbackState.playbackMode != PlaybackMode.Shuffle,
+                        enter = expandHorizontally(),
+                        exit = shrinkHorizontally()
+                    ) {
                         IconButton(
                             onClick = {
-                                showSleepTimerSheet = true
-                            }
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Timer,
-                                contentDescription = context.resources.getString(R.string.set_sleep_timer),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-
-                        AnimatedVisibility(
-                            visible = playbackState.playbackMode != PlaybackMode.Shuffle,
-                            enter = expandHorizontally(),
-                            exit = shrinkHorizontally()
-                        ) {
-                            IconButton(
-                                onClick = {
-                                    if (playbackState.playbackMode != PlaybackMode.Shuffle) {
-                                        showQueue = true
-                                    }
+                                if (playbackState.playbackMode != PlaybackMode.Shuffle) {
+                                    showQueue = true
                                 }
-                            ) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Rounded.QueueMusic,
-                                    contentDescription = context.resources.getString(R.string.show_queue),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
-
-                        IconButton(
-                            onClick = {
-                                onLyricsSheetExpandedChange(true)
-                                onLyricsClick()
                             }
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.Lyrics,
-                                contentDescription = context.resources.getString(R.string.show_lyrics),
+                                imageVector = Icons.AutoMirrored.Rounded.QueueMusic,
+                                contentDescription = context.resources.getString(R.string.show_queue),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
+                    }
 
-                        IconButton(
-                            onClick = onPlaybackModeClick
-                        ) {
-                            Icon(
-                                imageVector = when (playbackMode) {
-                                    PlaybackMode.Repeat -> Icons.Rounded.Repeat
-                                    PlaybackMode.RepeatOne -> Icons.Rounded.RepeatOne
-                                    PlaybackMode.Shuffle -> Icons.Rounded.Shuffle
-                                },
-                                contentDescription = context.resources.getString(R.string.playback_mode_toggle),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                    IconButton(
+                        onClick = {
+                            onLyricsSheetExpandedChange(true)
+                            onLyricsClick()
                         }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Lyrics,
+                            contentDescription = context.resources.getString(R.string.show_lyrics),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
 
-                        TrackMenuButton(
-                            onPlayNextClick = onPlayNextClick,
-                            onAddToQueueClick = onAddToQueueClick,
-                            onAddToPlaylistClick = onAddToPlaylistClick,
-                            onViewTrackInfoClick = onViewTrackInfoClick,
-                            onGoToAlbumClick = onGoToAlbumClick,
-                            onGoToArtistClick = onGoToArtistClick
+                    IconButton(
+                        onClick = onPlaybackModeClick
+                    ) {
+                        Icon(
+                            imageVector = when (playbackMode) {
+                                PlaybackMode.Repeat -> Icons.Rounded.Repeat
+                                PlaybackMode.RepeatOne -> Icons.Rounded.RepeatOne
+                                PlaybackMode.Shuffle -> Icons.Rounded.Shuffle
+                            },
+                            contentDescription = context.resources.getString(R.string.playback_mode_toggle),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
 
                 Column(
                     modifier = Modifier
-                        .fillMaxWidth(),
+                        .fillMaxSize()
+                        .padding(vertical = 72.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
@@ -633,14 +623,13 @@ fun ExpandedPlayer(
 
                     AnimatedContent(
                         targetState = currentTrack,
-                        label = "cover-art-animation"
+                        label = "cover-art-animation",
+                        modifier = Modifier.weight(1f, fill = false)
                     ) { track ->
                         CoverArt(
                             uri = track.coverArtUri,
                             onCoverArtLoaded = onCoverArtLoaded,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(ShapeDefaults.Large)
+                            modifier = Modifier.clip(ShapeDefaults.ExtraLarge)
                         )
                     }
 
@@ -655,8 +644,7 @@ fun ExpandedPlayer(
                         modifier = Modifier.fillMaxWidth()
                     ) { track ->
                         Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalAlignment = Alignment.CenterHorizontally
+                            modifier = Modifier.fillMaxWidth()
                         ) {
                             val context = LocalContext.current
                             Text(
@@ -984,7 +972,7 @@ fun PlaybackControl(
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
+            horizontalArrangement = Arrangement.spacedBy(24.dp)
         ) {
             val layoutDirection = LocalLayoutDirection.current
             val isRtl = layoutDirection == LayoutDirection.Rtl
@@ -994,7 +982,7 @@ fun PlaybackControl(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.SkipPrevious,
-                    contentDescription = null,
+                    contentDescription = stringResource(R.string.previous_track),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
                         .size(36.dp)
@@ -1006,32 +994,12 @@ fun PlaybackControl(
                 )
             }
 
-            if (isPlaying) {
-                IconButton(
-                    onClick = onPauseClick,
-                    modifier = Modifier.size(60.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Pause,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(48.dp)
-                    )
-                }
-            } else {
-                IconButton(
-                    onClick = onPlayClick,
-                    modifier = Modifier.size(60.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.PlayArrow,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(48.dp)
-
-                    )
-                }
-            }
+            PlayPauseButton(
+                isPlaying = isPlaying,
+                onPlayClick = onPlayClick,
+                onPauseClick = onPauseClick,
+                modifier = Modifier.size(76.dp)
+            )
 
             IconButton(
                 onClick = onSeekToNextClick,
@@ -1039,7 +1007,7 @@ fun PlaybackControl(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.SkipNext,
-                    contentDescription = null,
+                    contentDescription = stringResource(R.string.next_track),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
                         .size(36.dp)

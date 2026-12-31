@@ -68,7 +68,7 @@ fun DownloaderMainPage(
             DownloaderTopBar(
                 title = stringResource(R.string.downloader),
                 collapseFraction = collapseFraction,
-                onBackClick = viewModel::back
+                onBackClick = null
             ) {
                 IconButton(onClick = viewModel::openSettings) {
                     Icon(
@@ -78,6 +78,9 @@ fun DownloaderMainPage(
                 }
             }
         },
+        // Lower than elsewhere, so that the queue fits on the screen below the options
+        maxTopBarHeight = 120.dp,
+        maxTopBarHeightLandscape = 90.dp,
         collapseFraction = { collapseFraction = it },
         contentPadding = PaddingValues(horizontal = 16.dp),
         contentVerticalArrangement = Arrangement.spacedBy(8.dp),

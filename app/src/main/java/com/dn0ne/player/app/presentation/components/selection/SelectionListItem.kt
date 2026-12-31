@@ -50,7 +50,7 @@ fun SelectionListItem(
             CoverArt(
                 uri = track.coverArtUri,
                 modifier = Modifier
-                    .size(60.dp)
+                    .size(52.dp)
                     .clip(ShapeDefaults.Small)
             )
 

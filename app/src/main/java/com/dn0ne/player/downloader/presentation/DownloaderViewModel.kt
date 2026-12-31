@@ -31,7 +31,7 @@ class DownloaderViewModel(
     private val engine: YtDlpEngine,
     private val settings: DownloaderSettings
 ) : ViewModel() {
-    private val _state = MutableStateFlow(DownloaderSheetState())
+    private val _state = MutableStateFlow(DownloaderScreenState())
     val state = _state.asStateFlow()
 
     val tasks = queue.tasks
@@ -53,26 +53,23 @@ class DownloaderViewModel(
     fun open(sharedText: String? = null) {
         _state.update {
             if (sharedText == null) {
-                it.copy(isShown = true)
+                it.copy(isOpenRequested = true)
             } else {
                 loadingJob?.cancel()
-                DownloaderSheetState(
-                    isShown = true,
+                DownloaderScreenState(
+                    isOpenRequested = true,
                     input = sharedText.findUrls().joinToString("\n").ifEmpty { sharedText }
                 )
             }
         }
     }
 
-    fun close() {
-        cancelLoading()
-        _state.update { it.copy(isShown = false, page = DownloaderPage.Main, loadingError = null) }
+    fun onOpened() {
+        _state.update { it.copy(isOpenRequested = false) }
     }
 
     fun back() {
-        if (_state.value.page == DownloaderPage.Main) close() else {
-            _state.update { it.copy(page = DownloaderPage.Main) }
-        }
+        _state.update { it.copy(page = DownloaderPage.Main) }
     }
 
     fun openSettings() {

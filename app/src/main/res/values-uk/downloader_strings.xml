@@ -1,6 +1,5 @@
 <resources>
     <string name="downloader">Завантажувач</string>
-    <string name="open_downloader">Відкрити завантажувач</string>
     <string name="downloader_link">Посилання на трек, відео або плейлист</string>
     <string name="downloader_paste">Вставити</string>
     <string name="downloader_clear">Очистити</string>

@@ -2,8 +2,9 @@ package com.dn0ne.player.downloader.presentation
 
 import com.dn0ne.player.downloader.domain.MediaInfo
 
-data class DownloaderSheetState(
-    val isShown: Boolean = false,
+data class DownloaderScreenState(
+    /** Set when something outside the section, such as a shared link, asks to show it */
+    val isOpenRequested: Boolean = false,
     val page: DownloaderPage = DownloaderPage.Main,
     val input: String = "",
     val isInputInvalid: Boolean = false,
