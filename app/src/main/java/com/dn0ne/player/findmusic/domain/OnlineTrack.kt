@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 /**
  * A track found through a [com.dn0ne.player.findmusic.data.provider.MusicProvider].
  *
- * Providers must only create one for a track whose rights holder allows free downloads.
+ * Providers must only set [downloadUrl] if the rights holder allows free downloads.
  */
 @Serializable
 data class OnlineTrack(
@@ -20,8 +20,9 @@ data class OnlineTrack(
     val durationSeconds: Int,
     val artworkUrl: String? = null,
     val quality: AudioQuality,
-    val previewUrl: String,
-    /** Null when downloads are switched off for the provider. */
+    /** Null when the track can only be played on [pageUrl]. */
+    val previewUrl: String?,
+    /** Null when the track isn't free to download, or downloads are off for the provider. */
     val downloadUrl: String?,
     /** The track's page on the provider's site. Provider terms require a link to it. */
     val pageUrl: String,

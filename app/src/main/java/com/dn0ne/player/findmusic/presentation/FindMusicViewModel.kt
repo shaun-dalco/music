@@ -89,6 +89,8 @@ class FindMusicViewModel(
 
     val unconfiguredProviderNames = searchRepository.unconfiguredProviders.map { it.name }
 
+    val providersWithTerms = searchRepository.providersWithTerms
+
     private var searchJob: Job? = null
 
     init {

@@ -48,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -60,6 +61,7 @@ import com.dn0ne.player.app.presentation.components.snackbar.SnackbarController
 import com.dn0ne.player.app.presentation.components.snackbar.SnackbarEvent
 import com.dn0ne.player.app.presentation.components.trackinfo.SearchField as SearchTextField
 import com.dn0ne.player.findmusic.data.ProviderError
+import com.dn0ne.player.findmusic.data.provider.MusicProvider
 import com.dn0ne.player.findmusic.domain.OnlineTrack
 import com.dn0ne.player.findmusic.domain.SearchField
 import com.dn0ne.player.findmusic.presentation.components.OnlineTrackItem
@@ -91,6 +93,7 @@ fun FindMusicScreen(
         state = state,
         preview = preview,
         unconfiguredProviderNames = viewModel.unconfiguredProviderNames,
+        providersWithTerms = viewModel.providersWithTerms,
         onDownload = download,
         onEvent = { event ->
             if (event is FindMusicEvent.OnPreviewClick) onPreviewStart()
@@ -105,12 +108,14 @@ fun FindMusicContent(
     state: FindMusicState,
     preview: PreviewState,
     unconfiguredProviderNames: List<String>,
+    providersWithTerms: List<MusicProvider>,
     onDownload: (List<OnlineTrack>) -> Unit,
     onEvent: (FindMusicEvent) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var showDownloads by rememberSaveable { mutableStateOf(false) }
     val isInSelectionMode = state.selectedKeys.isNotEmpty()
+    val uriHandler = LocalUriHandler.current
 
     BackHandler(enabled = showDownloads) { showDownloads = false }
     BackHandler(enabled = isInSelectionMode) { onEvent(FindMusicEvent.OnClearSelection) }
@@ -165,7 +170,7 @@ fun FindMusicContent(
                 items(state.errors) { ErrorText(it) }
 
                 if (!state.hasSearched) {
-                    item { Introduction(unconfiguredProviderNames) }
+                    item { Introduction(unconfiguredProviderNames, providersWithTerms) }
                 }
 
                 if (items.isNotEmpty()) {
@@ -188,7 +193,7 @@ fun FindMusicContent(
                     MessageText(
                         stringResource(
                             if (showDownloads) R.string.no_downloads_yet
-                            else R.string.no_free_tracks_found
+                            else R.string.no_online_tracks_found
                         )
                     )
                 }
@@ -200,10 +205,15 @@ fun FindMusicContent(
                     preview = preview.takeIf { it.trackKey == item.track.key },
                     isSelected = item.track.key in state.selectedKeys,
                     onClick = {
-                        if (!isInSelectionMode) {
-                            onEvent(FindMusicEvent.OnPreviewClick(item.track))
-                        } else if (item.canDownload) {
-                            onEvent(FindMusicEvent.OnSelectionToggle(item.track))
+                        when {
+                            isInSelectionMode -> if (item.canDownload) {
+                                onEvent(FindMusicEvent.OnSelectionToggle(item.track))
+                            }
+
+                            item.track.previewUrl != null ->
+                                onEvent(FindMusicEvent.OnPreviewClick(item.track))
+
+                            else -> uriHandler.openUri(item.track.pageUrl)
                         }
                     },
                     onLongClick = {
@@ -379,7 +389,7 @@ private fun ResultsHeader(
             .padding(start = 8.dp)
     ) {
         Text(
-            text = pluralStringResource(R.plurals.free_tracks, count, count),
+            text = pluralStringResource(R.plurals.online_tracks, count, count),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f)
@@ -395,11 +405,33 @@ private fun ResultsHeader(
 }
 
 @Composable
-private fun Introduction(unconfiguredProviderNames: List<String>) {
+private fun Introduction(
+    unconfiguredProviderNames: List<String>,
+    providersWithTerms: List<MusicProvider>
+) {
     Column {
         MessageText(stringResource(R.string.find_music_explain))
         unconfiguredProviderNames.forEach {
             MessageText(stringResource(R.string.provider_needs_key, it))
+        }
+        providersWithTerms.forEach { ProviderTermsText(it) }
+    }
+}
+
+@Composable
+private fun ProviderTermsText(provider: MusicProvider) {
+    val terms = provider.terms ?: return
+    val uriHandler = LocalUriHandler.current
+
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        MessageText(stringResource(R.string.provider_terms_explain, provider.name))
+        Row(horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
+            TextButton(onClick = { uriHandler.openUri(terms.termsUrl) }) {
+                Text(text = stringResource(R.string.provider_terms))
+            }
+            TextButton(onClick = { uriHandler.openUri(terms.privacyPolicyUrl) }) {
+                Text(text = stringResource(R.string.provider_privacy_policy))
+            }
         }
     }
 }
@@ -413,6 +445,7 @@ private fun ErrorText(error: ProviderError) {
                 DataError.Network.Unauthorized,
                 DataError.Network.Forbidden -> R.string.provider_rejected_key
 
+                DataError.Network.QuotaExceeded -> R.string.provider_daily_limit
                 DataError.Network.ServiceUnavailable -> R.string.provider_busy
                 else -> R.string.provider_failed
             },

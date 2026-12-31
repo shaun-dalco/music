@@ -27,6 +27,7 @@ class PreviewPlayer(private val context: Context) {
     val state = _state.asStateFlow()
 
     fun toggle(track: OnlineTrack) {
+        val previewUrl = track.previewUrl ?: return
         val player = player ?: createPlayer().also { player = it }
 
         if (_state.value.trackKey == track.key && !_state.value.hasFailed) {
@@ -40,7 +41,7 @@ class PreviewPlayer(private val context: Context) {
         }
 
         _state.value = PreviewState(trackKey = track.key, isLoading = true)
-        player.setMediaItem(MediaItem.fromUri(track.previewUrl))
+        player.setMediaItem(MediaItem.fromUri(previewUrl))
         player.prepare()
         player.play()
     }

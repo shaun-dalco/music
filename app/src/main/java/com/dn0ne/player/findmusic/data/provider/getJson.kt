@@ -27,6 +27,8 @@ internal val providerJson = Json {
 
 internal suspend inline fun <reified T> HttpClient.getJson(
     url: String,
+    crossinline readError: (status: HttpStatusCode, body: String) -> DataError.Network =
+        { status, _ -> status.toNetworkError() },
     crossinline block: HttpRequestBuilder.() -> Unit
 ): Result<T, DataError.Network> {
     return try {
@@ -38,7 +40,7 @@ internal suspend inline fun <reified T> HttpClient.getJson(
         if (response.status.isSuccess()) {
             Result.Success(providerJson.decodeFromString<T>(response.bodyAsText()))
         } else {
-            Result.Error(response.status.toNetworkError())
+            Result.Error(readError(response.status, response.bodyAsText()))
         }
     } catch (e: CancellationException) {
         throw e
