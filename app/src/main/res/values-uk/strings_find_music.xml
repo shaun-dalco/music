@@ -21,6 +21,8 @@
     <string name="provider_privacy_policy">Конфіденційність Google</string>
     <string name="provider_failed">%s: неочікувана відповідь. Спробуйте ще раз.</string>
     <string name="open_on_provider">Відкрити на %s</string>
+    <string name="copy_link">Копіювати посилання</string>
+    <string name="link_copied">Посилання скопійовано</string>
     <string name="view_licence">Переглянути ліцензію</string>
     <string name="quality_original">Оригінальний файл</string>
     <string name="quality_original_format">Оригінальний %1$s</string>

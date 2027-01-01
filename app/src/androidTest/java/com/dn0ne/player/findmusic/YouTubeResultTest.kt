@@ -2,8 +2,11 @@ package com.dn0ne.player.findmusic
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.ClipboardManager
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -33,9 +36,10 @@ class YouTubeResultTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
 
     @Test
-    fun opensInYouTubeMusicAndHasNoDownload() {
+    fun opensInYouTubeMusicAndCopiesLinkButHasNoDownload() {
         val opened = mutableListOf<String>()
         val events = mutableListOf<FindMusicEvent>()
+        var copied: AnnotatedString? = null
         val track = OnlineTrack(
             providerId = YouTubeMusicProvider.ID,
             id = "abc",
@@ -53,6 +57,12 @@ class YouTubeResultTest {
                 LocalUriHandler provides object : UriHandler {
                     override fun openUri(uri: String) {
                         opened += uri
+                    }
+                },
+                LocalClipboardManager provides object : ClipboardManager {
+                    override fun getText() = copied
+                    override fun setText(annotatedString: AnnotatedString) {
+                        copied = annotatedString
                     }
                 }
             ) {
@@ -80,6 +90,13 @@ class YouTubeResultTest {
         compose.onNodeWithText("Some song").performClick()
 
         assertEquals(listOf(track.pageUrl), opened)
+
+        compose.onNodeWithContentDescription(context.getString(R.string.track_menu_button))
+            .performClick()
+        compose.onNodeWithText(context.getString(R.string.copy_link)).performClick()
+        compose.waitForIdle()
+
+        assertEquals(track.pageUrl, copied?.text)
         assertEquals(emptyList<FindMusicEvent>(), events)
     }
 }

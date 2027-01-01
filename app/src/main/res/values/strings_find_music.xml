@@ -21,6 +21,8 @@
     <string name="provider_privacy_policy">Google privacy policy</string>
     <string name="provider_failed">%s didn\'t answer as expected. Try again.</string>
     <string name="open_on_provider">Open on %s</string>
+    <string name="copy_link">Copy link</string>
+    <string name="link_copied">Link copied</string>
     <string name="view_licence">View licence</string>
 
     <!-- Audio quality. %1$s is a format, such as MP3 -->

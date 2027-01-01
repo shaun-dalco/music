@@ -1,6 +1,7 @@
 package com.dn0ne.player.findmusic.presentation.components
 
 import android.net.Uri
+import android.os.Build
 import android.text.format.DateUtils
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -16,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Pause
@@ -33,24 +35,30 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dn0ne.player.R
 import com.dn0ne.player.app.presentation.components.CoverArt
+import com.dn0ne.player.app.presentation.components.snackbar.SnackbarController
+import com.dn0ne.player.app.presentation.components.snackbar.SnackbarEvent
 import com.dn0ne.player.findmusic.data.provider.YouTubeMusicProvider
 import com.dn0ne.player.findmusic.domain.AudioQuality
 import com.dn0ne.player.findmusic.domain.DownloadError
 import com.dn0ne.player.findmusic.domain.DownloadState
 import com.dn0ne.player.findmusic.presentation.PreviewState
 import com.dn0ne.player.findmusic.presentation.TrackItem
+import kotlinx.coroutines.launch
 
 /** Tapping the row previews the track or opens its page, or selects it in selection mode. */
 @OptIn(ExperimentalFoundationApi::class)
@@ -299,10 +307,12 @@ private fun DownloadButton(
     }
 }
 
-/** Links to the track's page and licence, which the providers' terms ask for. */
+/** Copies the track's link, and opens its page and licence, which the providers' terms ask for. */
 @Composable
 private fun PageMenu(item: TrackItem) {
     val uriHandler = LocalUriHandler.current
+    val clipboardManager = LocalClipboardManager.current
+    val coroutineScope = rememberCoroutineScope()
     var isExpanded by remember { mutableStateOf(false) }
 
     Box {
@@ -323,6 +333,27 @@ private fun PageMenu(item: TrackItem) {
                 item.track.licenseUrl
                     ?.takeIf { it.startsWith("http") }
                     ?.let { stringResource(R.string.view_licence) to it }
+            )
+            DropdownMenuItem(
+                text = { Text(text = stringResource(R.string.copy_link)) },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Rounded.ContentCopy,
+                        contentDescription = null
+                    )
+                },
+                onClick = {
+                    isExpanded = false
+                    clipboardManager.setText(AnnotatedString(item.track.pageUrl))
+                    // Newer versions of Android show what was copied themselves
+                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                        coroutineScope.launch {
+                            SnackbarController.sendEvent(
+                                SnackbarEvent(message = R.string.link_copied)
+                            )
+                        }
+                    }
+                }
             )
             links.forEach { (label, url) ->
                 DropdownMenuItem(

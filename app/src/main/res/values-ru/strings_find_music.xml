@@ -21,6 +21,8 @@
     <string name="provider_privacy_policy">Конфиденциальность Google</string>
     <string name="provider_failed">%s: неожиданный ответ. Попробуйте снова.</string>
     <string name="open_on_provider">Открыть на %s</string>
+    <string name="copy_link">Копировать ссылку</string>
+    <string name="link_copied">Ссылка скопирована</string>
     <string name="view_licence">Посмотреть лицензию</string>
     <string name="quality_original">Исходный файл</string>
     <string name="quality_original_format">Исходный %1$s</string>

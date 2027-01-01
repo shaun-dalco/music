@@ -72,7 +72,7 @@ you release the app, or switch their downloads off.
   of content. Contact: api@audius.co.
 
 Jamendo also asks for credit to the artist and to Jamendo, and a link to each track's page. The
-track list names both, and the page link is in each track's menu. Downloaded files carry the page
+track list names both, and each track's menu can open or copy the page link. Downloaded files carry the page
 link and the licence in their comment tag.
 
 ### YouTube
