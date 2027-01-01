@@ -115,6 +115,7 @@ fun PlayerSheet(
     onAddToQueueClick: () -> Unit,
     onAddToPlaylistClick: () -> Unit,
     onViewTrackInfoClick: () -> Unit,
+    onFindMetadataClick: () -> Unit,
     onGoToAlbumClick: () -> Unit,
     onGoToArtistClick: () -> Unit,
     onLyricsClick: () -> Unit,
@@ -272,6 +273,7 @@ fun PlayerSheet(
                     onAddToQueueClick = onAddToQueueClick,
                     onAddToPlaylistClick = onAddToPlaylistClick,
                     onViewTrackInfoClick = onViewTrackInfoClick,
+                    onFindMetadataClick = onFindMetadataClick,
                     onGoToAlbumClick = onGoToAlbumClick,
                     onGoToArtistClick = onGoToArtistClick,
                     onLyricsSheetExpandedChange = onLyricsSheetExpandedChange,
@@ -466,6 +468,7 @@ fun ExpandedPlayer(
     onAddToQueueClick: () -> Unit,
     onAddToPlaylistClick: () -> Unit,
     onViewTrackInfoClick: () -> Unit,
+    onFindMetadataClick: () -> Unit,
     onGoToAlbumClick: () -> Unit,
     onGoToArtistClick: () -> Unit,
     onLyricsSheetExpandedChange: (Boolean) -> Unit,
@@ -536,6 +539,7 @@ fun ExpandedPlayer(
                         onAddToQueueClick = onAddToQueueClick,
                         onAddToPlaylistClick = onAddToPlaylistClick,
                         onViewTrackInfoClick = onViewTrackInfoClick,
+                        onFindMetadataClick = onFindMetadataClick,
                         onGoToAlbumClick = onGoToAlbumClick,
                         onGoToArtistClick = onGoToArtistClick
                     )
@@ -799,6 +803,7 @@ fun ExpandedPlayer(
                                     onAddToQueueClick = onAddToQueueClick,
                                     onAddToPlaylistClick = onAddToPlaylistClick,
                                     onViewTrackInfoClick = onViewTrackInfoClick,
+                                    onFindMetadataClick = onFindMetadataClick,
                                     onGoToAlbumClick = onGoToAlbumClick,
                                     onGoToArtistClick = onGoToArtistClick
                                 )

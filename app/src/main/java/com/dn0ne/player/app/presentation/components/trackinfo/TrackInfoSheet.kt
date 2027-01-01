@@ -63,6 +63,7 @@ import kotlin.math.roundToInt
 fun TrackInfoSheet(
     state: TrackInfoSheetState,
     onCloseClick: () -> Unit,
+    onLookForMetadataClick: () -> Unit,
     onSearchInfo: (String) -> Unit,
     onSearchResultClick: (MetadataSearchResult) -> Unit,
     onOverwriteMetadataClick: (Metadata) -> Unit,
@@ -97,7 +98,9 @@ fun TrackInfoSheet(
             val navController = rememberNavController()
             NavHost(
                 navController = navController,
-                startDestination = TrackInfoRoutes.Info,
+                startDestination = if (state.startsWithSearch) {
+                    TrackInfoRoutes.InfoSearch
+                } else TrackInfoRoutes.Info,
                 enterTransition = {
                     fadeIn(animationSpec = spring(stiffness = Spring.StiffnessMedium)) +
                             slideInHorizontally(initialOffsetX = { it / 5 })
@@ -169,6 +172,7 @@ fun TrackInfoSheet(
                                 EditDropdownMenu(
                                     isExpanded = showEditDropdownMenu,
                                     onLookForMetadataClick = {
+                                        onLookForMetadataClick()
                                         navController.navigate(TrackInfoRoutes.InfoSearch)
                                     },
                                     onManualEditingClick = {
@@ -316,11 +320,23 @@ fun TrackInfoSheet(
                     }
                 }
                 composable<TrackInfoRoutes.InfoSearch> {
+                    // There is nothing to go back to when the sheet was opened on the search
+                    val onBackClick = {
+                        if (state.startsWithSearch) onCloseClick() else navController.navigateUp()
+                        Unit
+                    }
+                    BackHandler(onBack = onBackClick)
+
+                    if (state.showRisksOfMetadataEditingDialog) {
+                        RisksOfMetadataEditingDialog(
+                            onCancelClick = onBackClick,
+                            onAcceptClick = onRisksOfMetadataEditingAccept
+                        )
+                    }
+
                     InfoSearchSheet(
                         state = state.infoSearchSheetState,
-                        onBackClick = {
-                            navController.navigateUp()
-                        },
+                        onBackClick = onBackClick,
                         onSearch = onSearchInfo,
                         onSearchResultClick = {
                             onSearchResultClick(it)
@@ -338,10 +354,14 @@ fun TrackInfoSheet(
                         },
                         onOverwriteClick = {
                             onOverwriteMetadataClick(it)
-                            navController.popBackStack(
-                                route = TrackInfoRoutes.Info,
-                                inclusive = false
-                            )
+                            if (state.startsWithSearch) {
+                                onCloseClick()
+                            } else {
+                                navController.popBackStack(
+                                    route = TrackInfoRoutes.Info,
+                                    inclusive = false
+                                )
+                            }
                         },
                         modifier = Modifier.fillMaxSize()
                     )

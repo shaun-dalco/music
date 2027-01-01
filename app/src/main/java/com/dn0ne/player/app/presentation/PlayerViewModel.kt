@@ -22,6 +22,9 @@ import com.dn0ne.player.app.data.repository.TrackRepository
 import com.dn0ne.player.app.domain.lyrics.Lyrics
 import com.dn0ne.player.app.domain.lyrics.toSyncedLyrics
 import com.dn0ne.player.app.domain.metadata.Metadata
+import com.dn0ne.player.app.domain.metadata.MetadataSearchResult
+import com.dn0ne.player.app.domain.metadata.SongFinder
+import com.dn0ne.player.app.domain.metadata.SongGuess
 import com.dn0ne.player.app.domain.playback.PlaybackMode
 import com.dn0ne.player.app.domain.result.DataError
 import com.dn0ne.player.app.domain.result.Result
@@ -60,6 +63,7 @@ class PlayerViewModel(
     private val savedPlayerState: SavedPlayerState,
     private val trackRepository: TrackRepository,
     private val metadataProvider: MetadataProvider,
+    private val songFinder: SongFinder,
     private val lyricsProvider: LyricsProvider,
     private val lyricsRepository: LyricsRepository,
     private val lyricsReader: LyricsReader,
@@ -190,6 +194,9 @@ class PlayerViewModel(
         )
 
     private var positionUpdateJob: Job? = null
+
+    private var metadataSearchJob: Job? = null
+    private var coverArtJob: Job? = null
 
     private val _infoSearchSheetState = MutableStateFlow(InfoSearchSheetState())
     private val _changesSheetState = MutableStateFlow(ChangesSheetState())
@@ -662,6 +669,7 @@ class PlayerViewModel(
                     it.copy(
                         isShown = true,
                         track = event.track,
+                        startsWithSearch = false,
                         isCoverArtEditable = event.track.format !in unsupportedArtworkEditFormats
                     )
                 }
@@ -710,94 +718,37 @@ class PlayerViewModel(
                 settings.matchDurationWhenSearchMetadata = !settings.matchDurationWhenSearchMetadata
             }
 
-            is OnSearchInfo -> {
-                viewModelScope.launch {
-                    _infoSearchSheetState.update {
-                        it.copy(
-                            isLoading = true
-                        )
-                    }
-
-                    val result = metadataProvider.searchMetadata(
-                        query = event.query,
-                        trackDuration = _trackInfoSheetState.value.track?.duration?.toLong()
-                            ?: return@launch
+            is OnFindMetadataClick -> {
+                _trackInfoSheetState.update {
+                    it.copy(
+                        isShown = true,
+                        track = event.track,
+                        startsWithSearch = true,
+                        isCoverArtEditable = event.track.format !in unsupportedArtworkEditFormats
                     )
-                    when (result) {
-                        is Result.Error -> {
-                            when (result.error) {
-                                DataError.Network.BadRequest -> {
-                                    SnackbarController.sendEvent(
-                                        SnackbarEvent(
-                                            message = R.string.query_was_corrupted
-                                        )
-                                    )
-                                    Log.d("Metadata Search", "${result.error} - ${event.query}")
-                                }
+                }
+                findMetadata(event.track)
+            }
 
-                                DataError.Network.InternalServerError -> {
-                                    SnackbarController.sendEvent(
-                                        SnackbarEvent(
-                                            message = R.string.musicbrainz_server_error
-                                        )
-                                    )
-                                }
+            OnLookForMetadataClick -> {
+                _trackInfoSheetState.value.track?.let(::findMetadata)
+            }
 
-                                DataError.Network.ServiceUnavailable -> {
-                                    SnackbarController.sendEvent(
-                                        SnackbarEvent(
-                                            message = R.string.musicbrainz_is_unavailable
-                                        )
-                                    )
-                                }
-
-                                DataError.Network.ParseError -> {
-                                    SnackbarController.sendEvent(
-                                        SnackbarEvent(
-                                            message = R.string.failed_to_parse_response
-                                        )
-                                    )
-                                    Log.d("Metadata Search", "${result.error} - ${event.query}")
-                                }
-
-                                DataError.Network.NoInternet -> {
-                                    SnackbarController.sendEvent(
-                                        SnackbarEvent(
-                                            message = R.string.no_internet
-                                        )
-                                    )
-                                }
-
-                                else -> {
-                                    SnackbarController.sendEvent(
-                                        SnackbarEvent(
-                                            message = R.string.unknown_error_occurred
-                                        )
-                                    )
-                                    Log.d("Metadata Search", "${result.error} - ${event.query}")
-                                }
-                            }
-                        }
-
-                        is Result.Success -> {
-                            _infoSearchSheetState.update {
-                                it.copy(
-                                    searchResults = result.data
-                                )
-                            }
-                        }
-                    }
-
-                    _infoSearchSheetState.update {
-                        it.copy(
-                            isLoading = false
-                        )
-                    }
+            is OnSearchInfo -> {
+                val track = _trackInfoSheetState.value.track ?: return
+                searchMetadata {
+                    songFinder.search(
+                        text = event.query,
+                        album = track.album,
+                        durationMs = track.duration.toLong()
+                    )
                 }
             }
 
             is OnMetadataSearchResultPick -> {
-                viewModelScope.launch {
+                coverArtJob?.cancel()
+                _changesSheetState.update { it.copy(isLoadingArt = false) }
+                coverArtJob = viewModelScope.launch {
                     if (_trackInfoSheetState.value.isCoverArtEditable) {
                         _changesSheetState.update {
                             it.copy(
@@ -1297,6 +1248,59 @@ class PlayerViewModel(
     fun playTrackFromUri(uri: Uri) {
         viewModelScope.launch {
             _pendingTrackUris.send(uri)
+        }
+    }
+
+    private fun findMetadata(track: Track) {
+        val guesses = SongGuess.from(
+            title = track.title,
+            artist = track.artist,
+            fileName = track.data
+        )
+        _infoSearchSheetState.value =
+            InfoSearchSheetState(initialQuery = guesses.firstOrNull()?.text.orEmpty())
+
+        searchMetadata {
+            songFinder.find(
+                guesses = guesses,
+                album = track.album,
+                durationMs = track.duration.toLong()
+            )
+        }
+    }
+
+    private fun searchMetadata(search: suspend () -> Result<List<MetadataSearchResult>, DataError>) {
+        metadataSearchJob?.cancel()
+        _infoSearchSheetState.update {
+            it.copy(isLoading = true, isNothingFound = false)
+        }
+        metadataSearchJob = viewModelScope.launch {
+            when (val result = search()) {
+                is Result.Success -> _infoSearchSheetState.update {
+                    it.copy(
+                        isLoading = false,
+                        searchResults = result.data,
+                        isNothingFound = result.data.isEmpty()
+                    )
+                }
+
+                is Result.Error -> {
+                    _infoSearchSheetState.update { it.copy(isLoading = false) }
+                    Log.d("Metadata Search", "${result.error}")
+                    SnackbarController.sendEvent(
+                        SnackbarEvent(
+                            message = when (result.error) {
+                                DataError.Network.BadRequest -> R.string.query_was_corrupted
+                                DataError.Network.InternalServerError -> R.string.musicbrainz_server_error
+                                DataError.Network.ServiceUnavailable -> R.string.musicbrainz_is_unavailable
+                                DataError.Network.ParseError -> R.string.failed_to_parse_response
+                                DataError.Network.NoInternet -> R.string.no_internet
+                                else -> R.string.unknown_error_occurred
+                            }
+                        )
+                    )
+                }
+            }
         }
     }
 

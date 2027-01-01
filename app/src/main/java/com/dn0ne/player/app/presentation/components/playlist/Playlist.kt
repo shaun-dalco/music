@@ -63,6 +63,7 @@ fun Playlist(
     onAddToQueueClick: (List<Track>) -> Unit,
     onAddToPlaylistClick: (List<Track>) -> Unit,
     onViewTrackInfoClick: (Track) -> Unit,
+    onFindMetadataClick: (Track) -> Unit,
     onGoToAlbumClick: (Track) -> Unit,
     onGoToArtistClick: (Track) -> Unit,
     trackSort: TrackSort,
@@ -334,6 +335,7 @@ fun Playlist(
                 onAddToQueueClick = { onAddToQueueClick(listOf(it)) },
                 onAddToPlaylistClick = { onAddToPlaylistClick(listOf(it)) },
                 onViewTrackInfoClick = onViewTrackInfoClick,
+                onFindMetadataClick = onFindMetadataClick,
                 onGoToAlbumClick = onGoToAlbumClick,
                 onGoToArtistClick = onGoToArtistClick,
                 onLongClick = {

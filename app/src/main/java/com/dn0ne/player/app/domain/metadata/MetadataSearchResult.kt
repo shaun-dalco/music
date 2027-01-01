@@ -11,5 +11,14 @@ data class MetadataSearchResult(
     val description: String? = null,
     val albumDescription: String? = null,
     val year: String? = null,
-    val genres: List<String>? = null
+    val genres: List<String>? = null,
+    val durationMs: Long? = null,
+    val releaseDate: String? = null,
+    /** Higher for official studio releases, lower for compilations and bootlegs. */
+    val releaseRank: Int = 0,
+    /** On how many releases the recording is, which tells well known songs from namesakes. */
+    val releaseCount: Int = 0,
+    val coverArtPreviewUrl: String? = null,
+    /** How likely this is the song that was looked up, from 0 to 1. */
+    val confidence: Double = 0.0
 )

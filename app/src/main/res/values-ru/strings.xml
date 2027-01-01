@@ -105,6 +105,11 @@
 
     <!-- Search tips dialog -->
     <string name="got_it">Понятно</string>
+    <string name="find_correct_details">Найти верные данные</string>
+    <string name="artist_and_title">Исполнитель - Название</string>
+    <string name="best_match">Лучшее совпадение</string>
+    <string name="no_matches_found">Ничего не найдено. Проверьте написание или ищите только по названию.</string>
+    <string name="artist_and_title_explain">Ставьте тире между исполнителем и названием, например Queen - Bohemian Rhapsody, или введите любые слова из них.</string>
     <string name="search_tips">Советы по поиску</string>
     <string name="search_explain">Мы используем MusicBrainz API, чтобы помочь Вам найти информацию о треке. Вы можете сделать поиск более точным с помощью простых фильтров.</string>
     <string name="quotes_explain_header">Кавычки для точных совпадений</string>

@@ -10,6 +10,7 @@ import com.dn0ne.player.app.data.remote.lyrics.LrclibLyricsProvider
 import com.dn0ne.player.app.data.remote.lyrics.LyricsProvider
 import com.dn0ne.player.app.data.remote.metadata.MetadataProvider
 import com.dn0ne.player.app.data.remote.metadata.MusicBrainzMetadataProvider
+import com.dn0ne.player.app.domain.metadata.SongFinder
 import com.dn0ne.player.app.data.repository.LyricsJson
 import com.dn0ne.player.app.data.repository.LyricsRepository
 import com.dn0ne.player.app.data.repository.PlaylistJson
@@ -19,6 +20,8 @@ import com.dn0ne.player.app.data.repository.RealmPlaylistRepository
 import com.dn0ne.player.app.data.repository.TrackRepository
 import com.dn0ne.player.app.data.repository.TrackRepositoryImpl
 import com.dn0ne.player.app.presentation.PlayerViewModel
+import com.dn0ne.player.R
+import com.dn0ne.player.core.util.getAppVersionName
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.HttpTimeout
@@ -62,10 +65,16 @@ val playerModule = module {
     }
 
     single<MetadataProvider> {
+        val context = androidContext()
         MusicBrainzMetadataProvider(
-            context = androidContext(),
-            client = get()
+            client = get(),
+            userAgent = "${context.getString(R.string.app_name)}/${context.getAppVersionName()} " +
+                    "( dev.dn0ne@gmail.com )"
         )
+    }
+
+    single {
+        SongFinder(metadataProvider = get())
     }
 
     single<MetadataWriter> {
@@ -116,6 +125,7 @@ val playerModule = module {
             savedPlayerState = get(),
             trackRepository = get(),
             metadataProvider = get(),
+            songFinder = get(),
             lyricsProvider = get(),
             lyricsRepository = get(),
             lyricsReader = get(),

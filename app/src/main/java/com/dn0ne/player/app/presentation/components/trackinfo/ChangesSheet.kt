@@ -34,6 +34,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ShapeDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -67,8 +68,14 @@ fun ChangesSheet(
     var collapseFraction by remember {
         mutableFloatStateOf(0f)
     }
-    var metadataToOverwrite by remember {
+    // Cover art arrives after the rest, and must not undo the choices made while it loads
+    var metadataToOverwrite by remember(state.metadata.copy(coverArtBytes = null)) {
         mutableStateOf(state.metadata)
+    }
+    LaunchedEffect(state.metadata.coverArtBytes) {
+        state.metadata.coverArtBytes?.let {
+            metadataToOverwrite = metadataToOverwrite.copy(coverArtBytes = it)
+        }
     }
 
     Box {
