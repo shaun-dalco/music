@@ -33,7 +33,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.dn0ne.lotus"
+        applicationId = "io.github.shaundalco.music"
         minSdk = 24
         targetSdk = 35
         versionCode = 1_002_000
