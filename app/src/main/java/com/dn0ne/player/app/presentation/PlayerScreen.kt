@@ -490,6 +490,9 @@ fun PlayerScreen(
                             onViewTrackInfoClick = {
                                 viewModel.onEvent(PlayerScreenEvent.OnViewTrackInfoClick(it))
                             },
+                            onFindMetadataClick = {
+                                viewModel.onEvent(PlayerScreenEvent.OnFindMetadataClick(it))
+                            },
                             onGoToAlbumClick = {
                                 viewModel.onEvent(PlayerScreenEvent.OnGoToAlbumClick(it))
                                 navController.openCollection(PlayerRoutes.Playlist)
@@ -664,6 +667,9 @@ fun PlayerScreen(
                                 onViewTrackInfoClick = {
                                     viewModel.onEvent(PlayerScreenEvent.OnViewTrackInfoClick(it))
                                 },
+                                onFindMetadataClick = {
+                                    viewModel.onEvent(PlayerScreenEvent.OnFindMetadataClick(it))
+                                },
                                 onGoToAlbumClick = {
                                     viewModel.onEvent(PlayerScreenEvent.OnGoToAlbumClick(it))
                                     navController.openCollection(PlayerRoutes.Playlist)
@@ -784,6 +790,9 @@ fun PlayerScreen(
                                 },
                                 onViewTrackInfoClick = {
                                     viewModel.onEvent(PlayerScreenEvent.OnViewTrackInfoClick(it))
+                                },
+                                onFindMetadataClick = {
+                                    viewModel.onEvent(PlayerScreenEvent.OnFindMetadataClick(it))
                                 },
                                 onGoToAlbumClick = {
                                     viewModel.onEvent(PlayerScreenEvent.OnGoToAlbumClick(it))
@@ -938,6 +947,11 @@ fun PlayerScreen(
                                         PlayerScreenEvent.OnViewTrackInfoClick(it)
                                     )
                                 },
+                                onFindMetadataClick = {
+                                    viewModel.onEvent(
+                                        PlayerScreenEvent.OnFindMetadataClick(it)
+                                    )
+                                },
                                 onGoToAlbumClick = {
                                     viewModel.onEvent(PlayerScreenEvent.OnGoToAlbumClick(it))
                                     viewModel.onEvent(PlayerScreenEvent.OnPlayerExpandedChange(false))
@@ -1011,6 +1025,9 @@ fun PlayerScreen(
                     state = trackInfoSheetState,
                     onCloseClick = {
                         viewModel.onEvent(PlayerScreenEvent.OnCloseTrackInfoSheetClick)
+                    },
+                    onLookForMetadataClick = {
+                        viewModel.onEvent(PlayerScreenEvent.OnLookForMetadataClick)
                     },
                     onSearchInfo = { query ->
                         viewModel.onEvent(PlayerScreenEvent.OnSearchInfo(query))
@@ -1111,6 +1128,7 @@ fun MainPlayerScreen(
     onAddToQueueClick: (List<Track>) -> Unit,
     onAddToPlaylistClick: (List<Track>) -> Unit,
     onViewTrackInfoClick: (Track) -> Unit,
+    onFindMetadataClick: (Track) -> Unit,
     onGoToAlbumClick: (Track) -> Unit,
     onGoToArtistClick: (Track) -> Unit,
     playlists: List<Playlist>,
@@ -1471,6 +1489,7 @@ fun MainPlayerScreen(
                             onAddToPlaylistClick(listOf(it))
                         },
                         onViewTrackInfoClick = onViewTrackInfoClick,
+                        onFindMetadataClick = onFindMetadataClick,
                         onGoToAlbumClick = onGoToAlbumClick,
                         onGoToArtistClick = onGoToArtistClick,
                         onLongClick = {

@@ -84,6 +84,7 @@ fun MutablePlaylist(
     onAddToPlaylistClick: (List<Track>) -> Unit,
     onRemoveFromPlaylistClick: (List<Track>) -> Unit,
     onViewTrackInfoClick: (Track) -> Unit,
+    onFindMetadataClick: (Track) -> Unit,
     onGoToAlbumClick: (Track) -> Unit,
     onGoToArtistClick: (Track) -> Unit,
     onTrackListReorder: (List<Track>) -> Unit,
@@ -431,6 +432,7 @@ fun MutablePlaylist(
                         onAddToPlaylistClick = { onAddToPlaylistClick(listOf(track)) },
                         onRemoveFromPlaylistClick = { onRemoveFromPlaylistClick(listOf(track)) },
                         onViewTrackInfoClick = { onViewTrackInfoClick(track) },
+                        onFindMetadataClick = { onFindMetadataClick(track) },
                         onGoToAlbumClick = { onGoToAlbumClick(track) },
                         onGoToArtistClick = { onGoToArtistClick(track) },
                         onLongClick = {

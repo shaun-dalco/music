@@ -117,6 +117,11 @@
 
     <!-- Search tips dialog -->
     <string name="got_it">Got it</string>
+    <string name="find_correct_details">Find correct details</string>
+    <string name="artist_and_title">Artist - Title</string>
+    <string name="best_match">Best match</string>
+    <string name="no_matches_found">No matches found. Check the spelling, or search for just the title.</string>
+    <string name="artist_and_title_explain">Put a dash between the artist and the title, like Queen - Bohemian Rhapsody, or type any words from either.</string>
     <string name="search_tips">Search tips</string>
     <string name="search_explain">We use the MusicBrainz API to help you find track info. You can make your searches more precise using simple filters.</string>
     <string name="quotes_explain_header">Quotes for exact matches</string>

@@ -17,6 +17,7 @@ import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PlaylistRemove
 import androidx.compose.material.icons.rounded.QueuePlayNext
+import androidx.compose.material.icons.rounded.TravelExplore
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -43,6 +44,7 @@ fun TrackMenu(
     onAddToQueueClick: () -> Unit,
     onAddToPlaylistClick: () -> Unit,
     onViewTrackInfoClick: () -> Unit,
+    onFindMetadataClick: () -> Unit,
     onGoToAlbumClick: () -> Unit,
     onGoToArtistClick: () -> Unit,
     onRemoveFromPlaylistClick: (() -> Unit)? = null
@@ -97,6 +99,22 @@ fun TrackMenu(
             leadingIcon = {
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.PlaylistAdd,
+                    contentDescription = null
+                )
+            }
+        )
+
+        DropdownMenuItem(
+            text = {
+                Text(text = context.resources.getString(R.string.find_correct_details))
+            },
+            onClick = {
+                onFindMetadataClick()
+                onDismissRequest()
+            },
+            leadingIcon = {
+                Icon(
+                    imageVector = Icons.Rounded.TravelExplore,
                     contentDescription = null
                 )
             }
@@ -200,6 +218,7 @@ fun TrackMenuButton(
     onAddToQueueClick: () -> Unit,
     onAddToPlaylistClick: () -> Unit,
     onViewTrackInfoClick: () -> Unit,
+    onFindMetadataClick: () -> Unit,
     onGoToAlbumClick: () -> Unit,
     onGoToArtistClick: () -> Unit,
     onRemoveFromPlaylistClick: (() -> Unit)? = null,
@@ -229,6 +248,7 @@ fun TrackMenuButton(
             onAddToQueueClick = onAddToQueueClick,
             onAddToPlaylistClick = onAddToPlaylistClick,
             onViewTrackInfoClick = onViewTrackInfoClick,
+            onFindMetadataClick = onFindMetadataClick,
             onGoToAlbumClick = onGoToAlbumClick,
             onGoToArtistClick = onGoToArtistClick,
             onRemoveFromPlaylistClick = onRemoveFromPlaylistClick

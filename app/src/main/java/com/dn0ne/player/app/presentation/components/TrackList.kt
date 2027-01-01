@@ -20,6 +20,7 @@ fun LazyListScope.trackList(
     onAddToQueueClick: (Track) -> Unit,
     onAddToPlaylistClick: (Track) -> Unit,
     onViewTrackInfoClick: (Track) -> Unit,
+    onFindMetadataClick: (Track) -> Unit,
     onGoToAlbumClick: (Track) -> Unit,
     onGoToArtistClick: (Track) -> Unit,
     onLongClick: (Track) -> Unit = {}
@@ -43,6 +44,7 @@ fun LazyListScope.trackList(
             onAddToQueueClick = { onAddToQueueClick(track) },
             onAddToPlaylistClick = { onAddToPlaylistClick(track) },
             onViewTrackInfoClick = { onViewTrackInfoClick(track) },
+            onFindMetadataClick = { onFindMetadataClick(track) },
             onGoToAlbumClick = { onGoToAlbumClick(track) },
             onGoToArtistClick = { onGoToArtistClick(track) },
             modifier = Modifier
@@ -63,6 +65,7 @@ fun LazyGridScope.trackList(
     onAddToQueueClick: (Track) -> Unit,
     onAddToPlaylistClick: (Track) -> Unit,
     onViewTrackInfoClick: (Track) -> Unit,
+    onFindMetadataClick: (Track) -> Unit,
     onGoToAlbumClick: (Track) -> Unit,
     onGoToArtistClick: (Track) -> Unit,
     onLongClick: (Track) -> Unit,
@@ -86,6 +89,7 @@ fun LazyGridScope.trackList(
             onAddToQueueClick = { onAddToQueueClick(track) },
             onAddToPlaylistClick = { onAddToPlaylistClick(track) },
             onViewTrackInfoClick = { onViewTrackInfoClick(track) },
+            onFindMetadataClick = { onFindMetadataClick(track) },
             onGoToAlbumClick = { onGoToAlbumClick(track) },
             onGoToArtistClick = { onGoToArtistClick(track) },
             modifier = Modifier

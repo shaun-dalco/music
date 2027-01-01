@@ -36,6 +36,7 @@ fun TrackListItem(
     onAddToQueueClick: () -> Unit,
     onAddToPlaylistClick: () -> Unit,
     onViewTrackInfoClick: () -> Unit,
+    onFindMetadataClick: () -> Unit,
     onGoToAlbumClick: () -> Unit,
     onGoToArtistClick: () -> Unit,
     onRemoveFromPlaylistClick: (() -> Unit)? = null,
@@ -99,6 +100,7 @@ fun TrackListItem(
                 onAddToQueueClick = onAddToQueueClick,
                 onAddToPlaylistClick = onAddToPlaylistClick,
                 onViewTrackInfoClick = onViewTrackInfoClick,
+                onFindMetadataClick = onFindMetadataClick,
                 onGoToAlbumClick = onGoToAlbumClick,
                 onGoToArtistClick = onGoToArtistClick,
                 onRemoveFromPlaylistClick = onRemoveFromPlaylistClick

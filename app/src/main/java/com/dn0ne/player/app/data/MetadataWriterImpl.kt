@@ -101,9 +101,11 @@ class MetadataWriterImpl(
                 }
             }
 
+            // Opening the output empties the song's file, so the new version has to be ready first
+            AudioFileIO.write(audioFile)
+
             try {
-                context.contentResolver.openOutputStream(track.uri)?.use { output ->
-                    AudioFileIO.write(audioFile)
+                context.contentResolver.openOutputStream(track.uri, "wt")?.use { output ->
                     FileInputStream(audioFile.file).use { input ->
                         input.copyTo(output)
                     }

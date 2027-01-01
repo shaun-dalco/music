@@ -33,6 +33,8 @@ sealed interface PlayerScreenEvent {
     data class OnGoToArtistClick(val track: Track): PlayerScreenEvent
     data object OnCloseTrackInfoSheetClick: PlayerScreenEvent
     data object OnAcceptingRisksOfMetadataEditing: PlayerScreenEvent
+    data class OnFindMetadataClick(val track: Track): PlayerScreenEvent
+    data object OnLookForMetadataClick: PlayerScreenEvent
     data class OnSearchInfo(val query: String): PlayerScreenEvent
     data object OnMatchDurationWhenSearchMetadataClick: PlayerScreenEvent
     data class OnMetadataSearchResultPick(val searchResult: MetadataSearchResult): PlayerScreenEvent

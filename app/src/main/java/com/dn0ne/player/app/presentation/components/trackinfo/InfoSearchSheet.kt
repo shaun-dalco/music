@@ -31,6 +31,7 @@ import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.rounded.ArrowBackIosNew
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
@@ -53,15 +54,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import com.dn0ne.player.R
 import com.dn0ne.player.app.domain.metadata.MetadataSearchResult
+import com.dn0ne.player.app.domain.metadata.SongMatcher
 import com.dn0ne.player.app.presentation.components.ProviderText
 
 @Composable
@@ -90,6 +95,7 @@ fun InfoSearchSheet(
     ) {
         SearchBox(
             isLoading = state.isLoading,
+            initialQuery = state.initialQuery,
             onSearch = onSearch,
             onBackClick = onBackClick,
             onHintClick = {
@@ -103,12 +109,26 @@ fun InfoSearchSheet(
                 .fillMaxSize(),
             contentPadding = PaddingValues(horizontal = 16.dp)
         ) {
+            if (state.isNothingFound) {
+                item {
+                    Text(
+                        text = stringResource(R.string.no_matches_found),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 32.dp)
+                    )
+                }
+            }
+
             itemsIndexed(
                 items = state.searchResults,
                 key = { index, result -> "$index-${result.id}-${result.albumId}" }
-            ) { _, result ->
+            ) { index, result ->
                 SearchResultItem(
                     searchResult = result,
+                    isBestMatch = index == 0 && result.confidence >= SongMatcher.CONFIDENT,
                     onClick = onSearchResultClick,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -116,7 +136,7 @@ fun InfoSearchSheet(
 
                 )
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(8.dp))
             }
 
             if (state.searchResults.isNotEmpty()) {
@@ -141,6 +161,7 @@ fun InfoSearchSheet(
 @Composable
 fun SearchBox(
     isLoading: Boolean,
+    initialQuery: String,
     onSearch: (String) -> Unit,
     onBackClick: () -> Unit,
     onHintClick: () -> Unit,
@@ -167,6 +188,8 @@ fun SearchBox(
                 .clip(ShapeDefaults.ExtraLarge)
         ) {
             SearchField(
+                initialValue = initialQuery,
+                placeholder = stringResource(R.string.artist_and_title),
                 onSearch = onSearch,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -227,6 +250,8 @@ fun SearchBox(
 @Composable
 fun SearchField(
     onSearch: (String) -> Unit,
+    initialValue: String = "",
+    placeholder: String = stringResource(R.string.search),
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -246,8 +271,8 @@ fun SearchField(
         Spacer(modifier = Modifier.width(8.dp))
 
         val focusManager = LocalFocusManager.current
-        var value by rememberSaveable {
-            mutableStateOf("")
+        var value by rememberSaveable(initialValue) {
+            mutableStateOf(initialValue)
         }
         Box {
             BasicTextField(
@@ -275,10 +300,9 @@ fun SearchField(
                 cursorBrush = SolidColor(MaterialTheme.colorScheme.primary)
             )
 
-            val context = LocalContext.current
             value.ifEmpty {
                 Text(
-                    text = context.resources.getString(R.string.search),
+                    text = placeholder,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.align(alignment = Alignment.CenterStart)
@@ -340,79 +364,84 @@ fun SearchField(
 fun SearchResultItem(
     searchResult: MetadataSearchResult,
     onClick: (MetadataSearchResult) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isBestMatch: Boolean = false
 ) {
-    Column(
+    val colors = MaterialTheme.colorScheme
+    val secondaryColor = if (isBestMatch) colors.onSecondaryContainer else colors.onSurfaceVariant
+    Row(
         modifier = modifier
-            .clip(ShapeDefaults.Medium)
-            .background(color = MaterialTheme.colorScheme.surfaceContainer)
+            .clip(ShapeDefaults.Large)
+            .background(color = if (isBestMatch) colors.secondaryContainer else colors.surfaceContainer)
             .clickable {
                 onClick(searchResult)
             }
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .padding(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            text = searchResult.title,
-            style = MaterialTheme.typography.headlineMedium
-        )
-
-        val context = LocalContext.current
-        searchResult.description?.let { description ->
-            TagRow(
-                tag = context.resources.getString(R.string.description),
-                value = description,
-                enableCopy = false
+        Box(
+            modifier = Modifier
+                .size(64.dp)
+                .clip(ShapeDefaults.Medium)
+                .background(color = colors.surfaceContainerHighest),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.MusicNote,
+                contentDescription = null,
+                tint = colors.onSurfaceVariant
+            )
+            AsyncImage(
+                model = searchResult.coverArtPreviewUrl,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
             )
         }
 
-        TagRow(
-            tag = context.resources.getString(R.string.album),
-            value = searchResult.album,
-            enableCopy = false
-        )
+        Column(modifier = Modifier.weight(1f)) {
+            if (isBestMatch) {
+                Text(
+                    text = stringResource(R.string.best_match),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = colors.primary
+                )
+            }
 
-        searchResult.albumDescription?.let { description ->
-            TagRow(
-                tag = context.resources.getString(R.string.album_description),
-                value = description,
-                enableCopy = false
+            Text(
+                text = listOfNotNull(
+                    searchResult.title,
+                    searchResult.description?.takeIf { it.isNotBlank() }?.let { "($it)" }
+                ).joinToString(" "),
+                style = MaterialTheme.typography.titleMedium,
+                color = if (isBestMatch) colors.onSecondaryContainer else colors.onSurface,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
-        }
 
-        TagRow(
-            tag = context.resources.getString(R.string.artist),
-            value = searchResult.artist,
-            enableCopy = false
-        )
-
-        TagRow(
-            tag = context.resources.getString(R.string.album_artist),
-            value = searchResult.albumArtist,
-            enableCopy = false
-        )
-
-        searchResult.trackNumber?.let { trackNumber ->
-            TagRow(
-                tag = context.resources.getString(R.string.track_number),
-                value = trackNumber,
-                enableCopy = false
+            Text(
+                text = searchResult.artist,
+                style = MaterialTheme.typography.bodyMedium,
+                color = secondaryColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
-        }
 
-        searchResult.year?.let { year ->
-            TagRow(
-                tag = context.resources.getString(R.string.year),
-                value = year,
-                enableCopy = false
-            )
-        }
-
-        searchResult.genres?.let { genres ->
-            TagRow(
-                tag = context.resources.getString(R.string.genre),
-                value = genres.joinToString(" / "),
-                enableCopy = false
+            Text(
+                text = listOfNotNull(
+                    searchResult.album,
+                    searchResult.albumDescription?.takeIf { it.isNotBlank() },
+                    searchResult.year,
+                    searchResult.durationMs?.let { duration ->
+                        val seconds = duration / 1000
+                        "${seconds / 60}:${"${seconds % 60}".padStart(2, '0')}"
+                    }
+                ).joinToString(" · "),
+                style = MaterialTheme.typography.bodySmall,
+                color = secondaryColor,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
@@ -443,6 +472,10 @@ fun SearchHintDialog(
                     .verticalScroll(rememberScrollState())
             ) {
                 Text(text = context.resources.getString(R.string.search_explain))
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Text(text = context.resources.getString(R.string.artist_and_title_explain))
 
                 Spacer(modifier = Modifier.height(16.dp))
 
