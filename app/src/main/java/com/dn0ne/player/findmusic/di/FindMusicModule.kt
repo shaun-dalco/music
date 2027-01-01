@@ -9,6 +9,8 @@ import com.dn0ne.player.findmusic.data.download.MusicStore
 import com.dn0ne.player.findmusic.data.download.TrackDownloader
 import com.dn0ne.player.findmusic.data.provider.AudiusMusicProvider
 import com.dn0ne.player.findmusic.data.provider.JamendoMusicProvider
+import com.dn0ne.player.findmusic.data.provider.YouTubeMusicProvider
+import com.dn0ne.player.findmusic.data.provider.androidAppIdentity
 import com.dn0ne.player.findmusic.presentation.FindMusicViewModel
 import com.dn0ne.player.findmusic.presentation.PreviewPlayer
 import org.koin.android.ext.koin.androidContext
@@ -31,6 +33,11 @@ val findMusicModule = module {
                     appName = androidContext().getString(R.string.app_name),
                     apiKey = BuildConfig.AUDIUS_API_KEY,
                     downloadsEnabled = BuildConfig.AUDIUS_DOWNLOADS_ENABLED
+                ),
+                YouTubeMusicProvider(
+                    client = get(),
+                    apiKey = BuildConfig.YOUTUBE_API_KEY,
+                    androidApp = androidContext().androidAppIdentity()
                 )
             )
         )

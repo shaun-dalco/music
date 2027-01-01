@@ -6,7 +6,7 @@ import com.dn0ne.player.findmusic.domain.OnlineTrack
 import com.dn0ne.player.findmusic.domain.SearchQuery
 
 /**
- * A source of free music. To add one, implement this interface and add the
+ * A source of music. To add one, implement this interface and add the
  * implementation to the list in `findMusicModule`.
  */
 interface MusicProvider {
@@ -17,8 +17,12 @@ interface MusicProvider {
     /** False when the provider needs a key that this build doesn't have. */
     val isConfigured: Boolean
 
+    /** Set when the provider's terms must be shown to the user. */
+    val terms: ProviderTerms? get() = null
+
     /**
-     * Returns only tracks that the provider explicitly marks as free to download.
+     * Tracks may have a download link only if the provider explicitly marks them as free to
+     * download.
      *
      * @param page starts from 0
      */
@@ -27,6 +31,11 @@ interface MusicProvider {
         page: Int
     ): Result<SearchPage, DataError.Network>
 }
+
+data class ProviderTerms(
+    val termsUrl: String,
+    val privacyPolicyUrl: String
+)
 
 data class SearchPage(
     val tracks: List<OnlineTrack>,

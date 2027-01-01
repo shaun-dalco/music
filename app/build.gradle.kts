@@ -65,6 +65,11 @@ android {
             stringLiteral(findMusicSetting("audius.apiKey", "AUDIUS_API_KEY"))
         )
         buildConfigField(
+            "String",
+            "YOUTUBE_API_KEY",
+            stringLiteral(findMusicSetting("youtube.apiKey", "YOUTUBE_API_KEY"))
+        )
+        buildConfigField(
             "boolean",
             "JAMENDO_DOWNLOADS_ENABLED",
             booleanLiteral(findMusicSetting("jamendo.downloadsEnabled", "JAMENDO_DOWNLOADS_ENABLED"))

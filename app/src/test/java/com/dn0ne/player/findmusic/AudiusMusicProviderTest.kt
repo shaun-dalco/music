@@ -93,7 +93,7 @@ class AudiusMusicProviderTest {
             .search(SearchQuery("song"), 0).success().tracks.single()
 
         assertNull(track.downloadUrl)
-        assertTrue(track.previewUrl.contains("/tracks/a/stream"))
+        assertTrue(track.previewUrl!!.contains("/tracks/a/stream"))
     }
 
     @Test

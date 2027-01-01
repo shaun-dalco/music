@@ -13,6 +13,10 @@ import kotlinx.coroutines.coroutineScope
 class MusicSearchRepository(private val providers: List<MusicProvider>) {
     val unconfiguredProviders: List<MusicProvider> = providers.filterNot { it.isConfigured }
 
+    /** Configured providers whose terms must be shown to the user. */
+    val providersWithTerms: List<MusicProvider> =
+        providers.filter { it.isConfigured && it.terms != null }
+
     fun providerName(providerId: String): String =
         providers.firstOrNull { it.id == providerId }?.name ?: providerId
 

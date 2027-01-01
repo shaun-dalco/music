@@ -7,6 +7,7 @@ sealed interface DataError: Error {
         Forbidden,
         NotFound,
         RequestTimeout,
+        QuotaExceeded,
 
         InternalServerError,
         ServiceUnavailable,
